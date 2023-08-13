@@ -19,9 +19,6 @@ class Processor:
             element = element.to_dict()
             element_dict = {}
 
-            if "adult and other" in element['text']:
-                print(element)
-
             if is_chunk_title(element):
                 last_title = element['text']
                 element_dict["Title"] = remove_spaces(element['text'])

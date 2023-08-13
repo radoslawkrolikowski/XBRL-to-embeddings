@@ -25,8 +25,8 @@ def test_chunk_processor(get_input_chunks):
     get_input_chunks = get_input_chunks[:200]
     all_chunks = chunk_processor.run(get_input_chunks, max_words_in_chunk=200)
 
-    for chunk in all_chunks:
-        print(chunk)
-        print("#" * 90)
-    
+    chunk = all_chunks[6]
 
+    target_chunk = [{'Title': 'Established Pharmaceutical Products\n', 'Content': 'These products include a broad line of branded generic pharmaceuticals manufactured worldwide and marketed and sold outside the United States in emerging markets. These products are generally sold directly to wholesalers, distributors, government agencies, health care facilities, pharmacies, and independent retailers from Abbott-owned distribution centers and public warehouses, depending on the market served. Certain products are co-marketed or co-promoted with, or licensed from, other companies.\n'}, {'Title': 'Established Pharmaceutical Products\n', 'Content': 'As used throughout the text of this report on Form 10-K, the term "Abbott" refers to Abbott Laboratories, an Illinois corporation, or Abbott Laboratories and its consolidated subsidiaries, as the context requires.\n'}, {'Title': 'Established Pharmaceutical Products\n', 'Content': 'The principal products included in the broad therapeutic area portfolios of the Established Pharmaceutical Products segment are:\n'}, {'Title': 'Established Pharmaceutical Products\n', 'Content': 'gastroenterology products, including Creon, for the treatment of pancreatic exocrine insufficiency associated with several underlying conditions, including cystic fibrosis and chronic pancreatitis; Duspatal and Dicetel, for the treatment of irritable bowel syndrome or biliary spasm; Heptral, Transmetil, and Samyr, for the treatment of intrahepatic cholestasis (associated with liver disease) or depressive symptoms; and Duphalac, for regulation of the physiological rhythm of the colon;\n'}]
+
+    assert chunk == target_chunk, "Chunk mismatch"
