@@ -22,7 +22,7 @@ def get_input_chunks() -> list[dict]:
 
 def test_chunk_processor(get_input_chunks):
     chunk_processor = Processor()
-    get_input_chunks = get_input_chunks[:60]
+    get_input_chunks = get_input_chunks[:200]
     all_chunks = chunk_processor.run(get_input_chunks, max_words_in_chunk=200)
 
     for chunk in all_chunks:

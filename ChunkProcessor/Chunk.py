@@ -17,39 +17,44 @@ class Processor:
         for element in elements:
 
             element = element.to_dict()
+            element_dict = {}
 
-            element_length = get_word_count_in_text(element['text'])
+            if "adult and other" in element['text']:
+                print(element)
 
             if is_chunk_title(element):
                 last_title = element['text']
-                element_text = element['text']
-                element_text = remove_spaces(element_text)
+                element_dict["Title"] = remove_spaces(element['text'])
+                element_length = get_word_count_in_text(element_dict["Title"])
             else:
-                element_text = f"Title: {last_title}\n"
-                element_text += f"Content: {remove_spaces(element['text'])}\n" 
+                element_dict["Title"] = f"{last_title}\n"
+                element_dict["Content"] = f"{remove_spaces(element['text'])}\n" 
+                element_length = get_word_count_in_text(element_dict["Title"] + element_dict["Content"])
 
             if can_add_to_chunk(current_chunk_length, element_length, max_words_in_chunk):
-                current_chunk.append(element_text)
+                current_chunk.append(element_dict)
                 current_chunk_length += element_length
-                removed_elem_length = remove_preceding_title(current_chunk, last_title, current_chunk_length)
+                removed_elem_length = remove_preceding_title_with_no_content(current_chunk, last_title)
                 current_chunk_length -= removed_elem_length
                 continue
             else:
                 all_chunks_list.append(current_chunk)
-                current_chunk = []
-                current_chunk_length = 0
+                current_chunk = [element_dict]
+                current_chunk_length = element_length
 
         return all_chunks_list
 
     def overlap_chunks(self, all_chunks_list: list, overlap_size_in_words: int) -> list:
-        pass
+        "add to last or first element in the chunk following or preceding element's content respectively if they have the same title"
+        raise NotImplementedError
 
-def remove_preceding_title(current_chunk: list, last_title: str, current_chunk_length: int) -> int:
+
+def remove_preceding_title_with_no_content(current_chunk: list, last_title: str) -> int:
     removed_elem_length = 0
     if len(current_chunk) > 1:
-        if last_title == current_chunk[-2]:
-            logger.debug("Removed preceding title : ", current_chunk[-2])
-            removed_elem_length = len(current_chunk[-2].split())
+        if (last_title == current_chunk[-2]["Title"]) and not current_chunk[-2].get("Content", None):
+            logging.debug("Removed preceding title : ", current_chunk[-2])
+            removed_elem_length = get_word_count_in_text(current_chunk[-2]["Title"] + current_chunk[-2].get("Content", ""))
             del current_chunk[-2]
 
     return removed_elem_length
