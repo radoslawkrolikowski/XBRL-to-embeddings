@@ -1,7 +1,10 @@
 from unstructured_v2.partition.html import partition_html
 from ChunkProcessor.Chunk import Processor
-from embeddings import get_embeddings
+from embeddings import Embedding
 from Cleaner import *
+
+
+emb = Embedding(model_name='intfloat/e5-small-v2')
 
 files_dir_path = "files"
 file_name = "abbot.htm"
@@ -22,7 +25,7 @@ chunk_processor = Processor()
 all_chunks = chunk_processor.run(data_chunks, max_words_in_chunk=200)
 
 for chunk in all_chunks[:20]:
-    chunk_text = "\n".join(["Title: " + x["Title"] + ", Content: " + x.get("Content", "") for x in chunk])
-    embedding = get_embeddings(chunk_text)
+    chunk_text = chunk_processor.chunk_to_string(chunk)
+    embedding = emb.get_embeddings(chunk_text)
     print(embedding)
     break

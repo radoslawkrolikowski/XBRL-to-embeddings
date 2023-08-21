@@ -4,7 +4,7 @@ from Cleaner import *
 logger = logging.getLogger()
 
 class Processor:
-    def __init__(self):
+    def __init__(self) -> None:
         pass
 
     def run(self, elements: list[dict], max_words_in_chunk: int):
@@ -44,7 +44,9 @@ class Processor:
     def overlap_chunks(self, all_chunks_list: list, overlap_size_in_words: int) -> list:
         "add to last or first element in the chunk following or preceding element's content respectively if they have the same title"
         raise NotImplementedError
-
+    
+    def chunk_to_string(self, chunk: list) -> str:
+        return "\n".join(["Title: " + x["Title"] + ",Content: " + x.get("Content", "") for x in chunk])
 
 def remove_preceding_title_with_no_content(current_chunk: list, last_title: str) -> int:
     removed_elem_length = 0
