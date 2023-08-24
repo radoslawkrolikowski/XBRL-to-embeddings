@@ -1,33 +1,22 @@
-# from unstructured_v2.partition.html import partition_html
-# from ChunkProcessor.Chunk import Processor
-# from core.Transformers.Embeddings import Embedding
-# from core.utils.Cleaner import *
+from core.Transformers import Embeddings
+from core.vectorize_filing import Vectorizer
+from core.models.filing import Filing
+from adapters.Milvus.MilvusAdapter import Milvus
 
 
-# emb = Embedding(model_name='intfloat/e5-small-v2')
+embedding_model = Embeddings.Model(model_name='intfloat/e5-small-v2')
+vector_store = Milvus("localhost", 19530)
 
-# files_dir_path = "files"
-# file_name = "abbot.htm"
+files_dir_path = "core/ChunkProcessor/files"
+file_name = "abbot.htm"
+file_path = files_dir_path + "/" + file_name
+with open(file_path, "r") as f:
+    data = f.read()
 
-# file_path = files_dir_path + "/" + file_name
 
-# with open(file_path, "r") as f:
-#     data = f.read()
+filing = Filing(
+    data=data
+)
 
-# data = remove_tables(data)
-# data = remove_new_lines_followed_by_spaces(data)
-# data = remove_spaces(data)
-# data = remove_special_characters(data)
-
-# data_chunks = partition_html(text=data)
-
-# chunk_processor = Processor()
-# all_chunks = chunk_processor.run(data_chunks, max_words_in_chunk=200)
-
-# port=19530
-
-# for chunk in all_chunks[:20]:
-#     chunk_text = chunk_processor.chunk_to_string(chunk)
-#     embedding = emb.get_embeddings(chunk_text)
-#     print(embedding)
-#     break
+vectorizer = Vectorizer(embedding_model, vector_store)
+vectorizer.vectorize(filing, chunk_size=200)

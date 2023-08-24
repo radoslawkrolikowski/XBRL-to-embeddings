@@ -1,5 +1,5 @@
 import logging
-from core.utils.Cleaner import *
+from core.utils.cleaner import *
 
 logger = logging.getLogger()
 

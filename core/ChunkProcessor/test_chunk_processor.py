@@ -3,7 +3,7 @@ import pathlib
 
 from core.ChunkProcessor.Chunk import Processor
 from core.unstructured_v2.partition.html import partition_html
-from core.utils.Cleaner import *
+from core.utils.cleaner import *
 
 
 @pytest.fixture

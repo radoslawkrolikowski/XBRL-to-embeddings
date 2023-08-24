@@ -4,33 +4,40 @@ sys.path.append("..")
 from core.unstructured_v2.partition.html import partition_html
 from core.ChunkProcessor.Chunk import Processor
 from core.Transformers import Embeddings
-from core.utils.Cleaner import *
+from core.utils.cleaner import *
+from core.ports.vector_store import VectorStore
+from core.models.filing import Filing
+from core.utils.logger import logger
 
 
-embedding_model = Embeddings.Model(model_name='intfloat/e5-small-v2')
+class Vectorizer:
+    def __init__(self, 
+            embedding_model: Embeddings.Model,
+            vector_store: VectorStore
+        ) -> None:
+        
+        self.embedding_model = embedding_model
+        self.vector_store = vector_store
 
-files_dir_path = "ChunkProcessor/files"
-file_name = "abbot.htm"
+    def vectorize(self, filing: Filing, chunk_size=200):
+        data = self.clean_data(filing.data)
 
-file_path = files_dir_path + "/" + file_name
+        data_chunks = partition_html(text=data)
 
-with open(file_path, "r") as f:
-    data = f.read()
+        chunk_processor = Processor()
+        all_chunks = chunk_processor.run(data_chunks, max_words_in_chunk=chunk_size)
 
-data = remove_tables(data)
-data = remove_new_lines_followed_by_spaces(data)
-data = remove_spaces(data)
-data = remove_special_characters(data)
+        logger.info(f"Filing divided into {len(all_chunks)} chunks")
 
-data_chunks = partition_html(text=data)
+        for chunk in all_chunks[:20]:
+            chunk_text = chunk_processor.chunk_to_string(chunk)
+            embedding = self.embedding_model.get_embeddings(chunk_text)
+            print(embedding)
+            break
 
-chunk_processor = Processor()
-all_chunks = chunk_processor.run(data_chunks, max_words_in_chunk=200)
-
-port=19530
-
-for chunk in all_chunks[:20]:
-    chunk_text = chunk_processor.chunk_to_string(chunk)
-    embedding = embedding_model.get_embeddings(chunk_text)
-    print(embedding)
-    break
+    def clean_data(self, data: str) -> str:
+        data = remove_tables(data)
+        data = remove_new_lines_followed_by_spaces(data)
+        data = remove_spaces(data)
+        data = remove_special_characters(data)
+        return data
