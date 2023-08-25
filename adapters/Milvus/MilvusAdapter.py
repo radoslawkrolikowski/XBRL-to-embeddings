@@ -9,8 +9,10 @@ from pymilvus import (
     utility,
 )
 
+from torch import Tensor
 from typing import (
     Tuple,
+    Dict,
 )
 
 from core.utils.logger import logger
@@ -32,6 +34,8 @@ class Milvus(VectorStore):
             host=host, 
             port=port,
         )
+
+        self.__collection_cache: Dict[str, Collection] = {}
 
     def __has_collection(self, collection_name: str) -> bool:
         return utility.has_collection(collection_name)
@@ -56,6 +60,15 @@ class Milvus(VectorStore):
     def __create_partition(self, collection: Collection, partition_name: str) -> None:
         collection.create_partition(partition_name)
 
+    def __add_to_collection_cache(self, collection_name: str, collection: Collection) -> None:
+        self.__collection_cache[collection_name] = collection
+
+    def __get_collection_from_cache(self, collection_name: str) -> Collection:
+        return self.__collection_cache[collection_name]
+    
+    def __remove_collection_from_cache(self, collection_name: str) -> Collection:
+        del self.__collection_cache[collection_name]
+
     def create_index(self, collection_name: str, field_name: str, index_params: dict=None) -> None:
         if not index_params:
             index_params = default_index_params
@@ -65,9 +78,7 @@ class Milvus(VectorStore):
     def list_collections(self) -> list[str]:
         return utility.list_collections()
     
-    def get_collection_for_filing(self, filing: Filing) -> Tuple[str, str]:
-        collection_name = "CIK" + filing.cik
-        partition_name = filing.year
+    def get_or_create_collection(self, collection_name: str, partition_name: str) -> Tuple[str, str]:
 
         if not self.__has_collection(collection_name):
             collection = self.__create_collection(collection_name, schema)
@@ -78,4 +89,14 @@ class Milvus(VectorStore):
             if not self.__has_partition(collection, partition_name):
                 self.__create_partition(collection, partition_name)
 
+        self.__add_to_collection_cache(collection_name, collection)
+
         return collection_name, partition_name
+    
+    def insert(self, 
+        embedding: Tensor,
+        filing: Filing, #TODO create model for inserted data (like collection schema)
+        collection_name: str,
+        partition_name: str
+    ) -> None:
+        collection = self.__get_collection_from_cache(collection_name)

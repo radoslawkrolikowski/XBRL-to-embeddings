@@ -1,5 +1,5 @@
 from core.Transformers import Embeddings
-from core.vectorize_filing import Vectorizer
+from core.DocumentProcessor.Filing import Vectorizer
 from core.models.filing import Filing
 from adapters.Milvus.MilvusAdapter import Milvus
 

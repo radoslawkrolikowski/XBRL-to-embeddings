@@ -1,5 +1,7 @@
 import sys
-sys.path.append("..")
+sys.path.append("../..")
+
+from torch import Tensor
 
 from core.unstructured_v2.partition.html import partition_html
 from core.ChunkProcessor.Chunk import Processor
@@ -10,7 +12,7 @@ from core.models.filing import Filing
 from core.utils.logger import logger
 
 
-class Vectorizer:
+class FilingProcessor:
     def __init__(self, 
             embedding_model: Embeddings.Model,
             vector_store: VectorStore
@@ -19,10 +21,13 @@ class Vectorizer:
         self.embedding_model = embedding_model
         self.vector_store = vector_store
 
-    def vectorize(self, filing: Filing, chunk_size=200):
+    def run(self, filing: Filing, chunk_size=200):
         data = self.clean_data(filing.data)
-
         data_chunks = partition_html(text=data)
+
+        collection_name = "CIK" + filing.cik
+        partition_name = filing.year
+        self.vector_store.get_or_create_collection(collection_name, partition_name)
 
         chunk_processor = Processor()
         all_chunks = chunk_processor.run(data_chunks, max_words_in_chunk=chunk_size)
@@ -32,8 +37,17 @@ class Vectorizer:
         for chunk in all_chunks[:20]:
             chunk_text = chunk_processor.chunk_to_string(chunk)
             embedding = self.embedding_model.get_embeddings(chunk_text)
-            print(embedding)
+            self.insert_to_vector_store(
+                embedding,
+                filing,
+                collection_name,
+                partition_name
+            )
+
             break
+
+        logger.info(f"Inserted {len(all_chunks)} vectors into collection: " \
+                    f"{collection_name}, partition: {partition_name}")
 
     def clean_data(self, data: str) -> str:
         data = remove_tables(data)
@@ -41,3 +55,16 @@ class Vectorizer:
         data = remove_spaces(data)
         data = remove_special_characters(data)
         return data
+
+    def insert_to_vector_store(self, 
+        embedding: Tensor,
+        filing: Filing,
+        collection_name: str,
+        partition_name: str
+    ) -> None:
+        self.vector_store.insert(        
+            embedding,
+            filing,
+            collection_name,
+            partition_name
+        )
