@@ -1,11 +1,10 @@
 from abc import ABC, abstractmethod
 
-from torch import Tensor
 from typing import (
     Tuple,
 )
 
-from core.models.filing import Filing
+from core.models.filing import FilingVectorItem
 
 
 class VectorStore(ABC):
@@ -23,8 +22,7 @@ class VectorStore(ABC):
 
     @abstractmethod
     def insert(self, 
-        embedding: Tensor,
-        filing: Filing,
+        filing_vector_item: FilingVectorItem,
         collection_name: str,
         partition_name: str
     ) -> None:

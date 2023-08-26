@@ -9,7 +9,6 @@ from pymilvus import (
     utility,
 )
 
-from torch import Tensor
 from typing import (
     Tuple,
     Dict,
@@ -17,7 +16,7 @@ from typing import (
 
 from core.utils.logger import logger
 from core.ports.vector_store import VectorStore
-from core.models.filing import Filing
+from core.models.filing import FilingVectorItem
 from core.models.collection_schema import schema
 
 default_index_params = {
@@ -94,9 +93,13 @@ class Milvus(VectorStore):
         return collection_name, partition_name
     
     def insert(self, 
-        embedding: Tensor,
-        filing: Filing, #TODO create model for inserted data (like collection schema)
+        filing_vector_item: FilingVectorItem,
         collection_name: str,
         partition_name: str
     ) -> None:
+        
         collection = self.__get_collection_from_cache(collection_name)
+        collection.insert(
+            filing_vector_item.to_list(),
+            partition_name=partition_name,
+        )

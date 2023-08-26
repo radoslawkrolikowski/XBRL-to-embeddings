@@ -46,7 +46,7 @@ class Processor:
         raise NotImplementedError
     
     def chunk_to_string(self, chunk: list) -> str:
-        return "\n".join(["Title: " + x["Title"] + ",Content: " + x.get("Content", "") for x in chunk])
+        return "\n".join(["Title: " + x["Title"].strip() + ", Content: " + x.get("Content", "").strip() for x in chunk])
 
 def remove_preceding_title_with_no_content(current_chunk: list, last_title: str) -> int:
     removed_elem_length = 0

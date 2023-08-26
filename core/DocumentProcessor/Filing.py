@@ -1,14 +1,12 @@
 import sys
 sys.path.append("../..")
 
-from torch import Tensor
-
 from core.unstructured_v2.partition.html import partition_html
 from core.ChunkProcessor.Chunk import Processor
 from core.Transformers import Embeddings
 from core.utils.cleaner import *
 from core.ports.vector_store import VectorStore
-from core.models.filing import Filing
+from core.models.filing import Filing, FilingVectorItem
 from core.utils.logger import logger
 
 
@@ -35,11 +33,17 @@ class FilingProcessor:
         logger.info(f"Filing divided into {len(all_chunks)} chunks")
 
         for chunk in all_chunks[:20]:
+
             chunk_text = chunk_processor.chunk_to_string(chunk)
             embedding = self.embedding_model.get_embeddings(chunk_text)
+            filing_vector_item = FilingVectorItem(
+                embedding=embedding,
+                chunk_text=chunk_text,
+                year=int(filing.year),
+                form_type=filing.form_type,
+            )
             self.insert_to_vector_store(
-                embedding,
-                filing,
+                filing_vector_item,
                 collection_name,
                 partition_name
             )
@@ -57,14 +61,12 @@ class FilingProcessor:
         return data
 
     def insert_to_vector_store(self, 
-        embedding: Tensor,
-        filing: Filing,
+        filing_vector_item: FilingVectorItem,
         collection_name: str,
         partition_name: str
     ) -> None:
         self.vector_store.insert(        
-            embedding,
-            filing,
+            filing_vector_item,
             collection_name,
             partition_name
         )

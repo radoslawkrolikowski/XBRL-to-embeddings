@@ -1,5 +1,5 @@
 from core.Transformers import Embeddings
-from core.DocumentProcessor.Filing import Vectorizer
+from core.DocumentProcessor.Filing import FilingProcessor
 from core.models.filing import Filing
 from adapters.Milvus.MilvusAdapter import Milvus
 
@@ -15,8 +15,13 @@ with open(file_path, "r") as f:
 
 
 filing = Filing(
-    data=data
+    data=data,
+    cik="9999999999",
+    form_type="10-K",
+    year="2000",
+    month="01",
+    obj_key="bucket://test",
 )
 
-vectorizer = Vectorizer(embedding_model, vector_store)
-vectorizer.vectorize(filing, chunk_size=200)
+vectorizer = FilingProcessor(embedding_model, vector_store)
+vectorizer.run(filing, chunk_size=200)

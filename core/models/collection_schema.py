@@ -17,14 +17,19 @@ form_type = FieldSchema(
 )
 year = FieldSchema(
   name="year", 
-  dtype=DataType.INT64,  
+  dtype=DataType.INT8,  
 )
 chunk_text = FieldSchema(
   name="chunk_text", 
+  dtype=DataType.VARCHAR,
+  max_length=5000,
+)
+embedding = FieldSchema(
+  name="embedding", 
   dtype=DataType.FLOAT_VECTOR, 
   dim=384
 )
 schema = CollectionSchema(
-  fields=[primary_id, form_type, year, chunk_text], 
+  fields=[primary_id, form_type, year, chunk_text, embedding], 
   description="Company filings"
 )

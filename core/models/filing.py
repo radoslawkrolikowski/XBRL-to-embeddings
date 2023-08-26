@@ -1,4 +1,7 @@
 from dataclasses import dataclass
+from torch import Tensor
+from numpy import int8
+
 
 @dataclass
 class Filing:
@@ -8,3 +11,21 @@ class Filing:
     year: str
     month: str
     obj_key: str
+
+
+@dataclass
+class FilingVectorItem:
+    embedding: Tensor
+    chunk_text: str
+    year: int
+    form_type: str
+
+    #TODO: add somthing to link the chunk to the actual document (obj_key?)
+
+    def to_list(self) -> list[list]:
+        return [
+            [self.form_type],
+            [int8(self.year)],
+            [self.chunk_text],
+            [self.embedding.detach().cpu().numpy()],   
+        ]
