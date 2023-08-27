@@ -73,15 +73,19 @@ class Milvus(VectorStore):
             index_params = default_index_params
         collection = Collection(collection_name)
         Index(collection, field_name, index_params)
+        logger.info(f"Created index for field {field_name} in {collection_name} collection")
 
     def list_collections(self) -> list[str]:
         return utility.list_collections()
     
     def get_or_create_collection(self, collection_name: str, partition_name: str) -> Tuple[str, str]:
+        # TODO - return boolean indicating whether colleciton was created
+        # then use it after insert, when creating new index or flushing
 
         if not self.__has_collection(collection_name):
             collection = self.__create_collection(collection_name, schema)
             self.__create_partition(collection, partition_name)
+            logger.info(f"Created {collection_name} collection and {partition_name} partition")
         else:
             collection = Collection(collection_name)
 

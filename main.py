@@ -1,27 +1,28 @@
 from core.Transformers import Embeddings
-from core.DocumentProcessor.Filing import FilingProcessor
-from core.models.filing import Filing
+from core.models.command_deps import CommandDepsContainer
 from adapters.Milvus.MilvusAdapter import Milvus
+from adapters.S3.S3Adapter import S3
+from core.Command.CommandFactory import create_command
 
 
 embedding_model = Embeddings.Model(model_name='intfloat/e5-small-v2')
 vector_store = Milvus("localhost", 19530)
-
-files_dir_path = "core/ChunkProcessor/files"
-file_name = "abbot.htm"
-file_path = files_dir_path + "/" + file_name
-with open(file_path, "r") as f:
-    data = f.read()
+bucket = S3()
 
 
-filing = Filing(
-    data=data,
-    cik="9999999999",
-    form_type="10-K",
-    year="2000",
-    month="01",
-    obj_key="bucket://test",
-)
+def lambda_handler(event, context):
 
-vectorizer = FilingProcessor(embedding_model, vector_store)
-vectorizer.run(filing, chunk_size=200)
+    command_deps = CommandDepsContainer()
+    command_deps.embedding_model = embedding_model
+    command_deps.vector_store = vector_store
+    command_deps.bucket = bucket
+
+    command = create_command(
+        event,
+        command_deps,
+    )
+
+    command.execute()
+
+event = {'obj_key': '10-K/0000001750/2018/07/a2236183z10-k.htm.gz'}
+lambda_handler(event, None)

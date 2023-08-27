@@ -1,6 +1,7 @@
 import logging
 
-logger = logging.getLogger("vector_store")
+logger = logging.getLogger()
+logger.setLevel(logging.INFO)
 
 # Create a custom logging level
 DETAIL = 15
