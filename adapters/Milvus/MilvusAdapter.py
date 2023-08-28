@@ -17,6 +17,7 @@ from typing import (
 from core.utils.logger import logger
 from core.ports.vector_store import VectorStore
 from core.models.filing import FilingVectorItem
+from core.models.question import QuestionVectorItem
 from core.models.collection_schema import schema
 
 default_index_params = {
@@ -24,6 +25,8 @@ default_index_params = {
     "metric_type": "L2",
     "params": {"nlist": 1024}
 }
+
+default_search_params = {"metric_type": "L2"}
 
 
 class Milvus(VectorStore):
@@ -71,30 +74,32 @@ class Milvus(VectorStore):
     def create_index(self, collection_name: str, field_name: str, index_params: dict=None) -> None:
         if not index_params:
             index_params = default_index_params
-        collection = Collection(collection_name)
+        collection = self.__get_collection_from_cache(collection_name)
         Index(collection, field_name, index_params)
         logger.info(f"Created index for field {field_name} in {collection_name} collection")
 
     def list_collections(self) -> list[str]:
         return utility.list_collections()
     
-    def get_or_create_collection(self, collection_name: str, partition_name: str) -> Tuple[str, str]:
-        # TODO - return boolean indicating whether colleciton was created
-        # then use it after insert, when creating new index or flushing
+    def get_or_create_collection(self, collection_name: str, partition_names: list[str]) -> Tuple[str, list[str], bool]:
+        collection_created = False
 
         if not self.__has_collection(collection_name):
             collection = self.__create_collection(collection_name, schema)
-            self.__create_partition(collection, partition_name)
+            for partition_name in partition_names:
+                self.__create_partition(collection, partition_name)
             logger.info(f"Created {collection_name} collection and {partition_name} partition")
+            collection_created = True
         else:
             collection = Collection(collection_name)
 
-            if not self.__has_partition(collection, partition_name):
-                self.__create_partition(collection, partition_name)
+            for partition_name in partition_names:
+                if not self.__has_partition(collection, partition_name):
+                    self.__create_partition(collection, partition_name)
 
         self.__add_to_collection_cache(collection_name, collection)
 
-        return collection_name, partition_name
+        return collection_name, partition_names, collection_created
     
     def insert(self, 
         filing_vector_item: FilingVectorItem,
@@ -107,3 +112,26 @@ class Milvus(VectorStore):
             filing_vector_item.to_list(),
             partition_name=partition_name,
         )
+
+    def search(self, question_vector_item: QuestionVectorItem, top_k: int, search_params: dict=None) -> list[str]:
+        if not search_params:
+            search_params = default_search_params
+
+        collection = self.__get_collection_from_cache(question_vector_item.collection_name)
+
+        logger.info(f"Loading the partition {question_vector_item.partition_names}" +
+                    f", of a collection {question_vector_item.collection_name}")
+        collection.load(partition_names=question_vector_item.partition_names)
+
+        results = collection.search(
+            data=question_vector_item.embedding, 
+            anns_field=question_vector_item.field, 
+            param=search_params, 
+            limit=top_k, 
+            output_fields=question_vector_item.output_fields, 
+            consistency_level="Eventually"
+        )
+
+        return [hit.entity.get("chunk_text") for hits in results for hit in hits]
+
+         

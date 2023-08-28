@@ -1,3 +1,8 @@
+from typing import (
+    Union,
+    Any,
+)
+
 from core.ports.command import Command
 from core.ports.vector_store import VectorStore
 from core.ports.bucket import Bucket
@@ -19,7 +24,7 @@ class VectorizeAndInsertFiling(Command):
         self.bucket = bucket
         self.event = event
 
-    def execute(self) -> None:
+    def execute(self) -> Union[None, Any]:
         obj_key = self.event['obj_key']
         logger.info(f"Start processsing file: {obj_key}")
 
@@ -27,5 +32,5 @@ class VectorizeAndInsertFiling(Command):
         if err == FileNotFoundError:
             raise FileNotFoundError(f"{obj_key} file not found in {FILINGS_BUCKET_NAME}")
 
-        vectorizer = FilingProcessor(self.embedding_model, self.vector_store)
-        vectorizer.run(filing, chunk_size=200)
+        filing_processor = FilingProcessor(self.embedding_model, self.vector_store)
+        filing_processor.run(filing, chunk_size=200)

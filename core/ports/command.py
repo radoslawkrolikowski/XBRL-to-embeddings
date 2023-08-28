@@ -1,5 +1,10 @@
 # Driver actors' ports
 from abc import ABC, abstractmethod
+from typing import (
+    Union,
+    Any,
+)
+
 from core.Transformers import Embeddings
 from core.ports.vector_store import VectorStore
 from core.ports.bucket import Bucket
@@ -16,5 +21,5 @@ class Command(ABC):
         pass
 
     @abstractmethod
-    def execute(self) -> None:
+    def execute(self) -> Union[None, Any]:
         pass

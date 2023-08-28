@@ -1,0 +1,31 @@
+from typing import (
+    Union,
+    Any,
+)
+
+from core.ports.command import Command
+from core.ports.vector_store import VectorStore
+from core.ports.bucket import Bucket
+from core.DocumentProcessor.Question import QuestionProcessor
+from core.Transformers import Embeddings
+from core.utils.logger import logger
+
+
+class VectorizeAndSearchQuestion(Command):
+    def __init__(self, 
+        embedding_model: Embeddings.Model,
+        vector_store: VectorStore,
+        bucket: Bucket,
+        event: dict,          
+    ) -> None:
+        self.embedding_model = embedding_model
+        self.vector_store = vector_store
+        self.bucket = bucket
+        self.event = event
+
+    def execute(self) -> Union[None, Any]:
+        question = self.event['question']
+        logger.info("Start processsing question")
+
+        question_processor = QuestionProcessor(self.embedding_model, self.vector_store)
+        return question_processor.run(question, top_k=5)

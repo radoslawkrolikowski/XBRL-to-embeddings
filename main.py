@@ -22,7 +22,13 @@ def lambda_handler(event, context):
         command_deps,
     )
 
-    command.execute()
+    result = command.execute()
 
-event = {'obj_key': '10-K/0000001750/2018/07/a2236183z10-k.htm.gz'}
-lambda_handler(event, None)
+    if result:
+        return result
+
+# event = {'obj_key': '10-K/0000001750/2018/07/a2236183z10-k.htm.gz'}
+# lambda_handler(event, None)
+
+event = {"question": "What are the customers of the company products?"}
+print(lambda_handler(event, None))

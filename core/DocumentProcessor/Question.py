@@ -1,0 +1,58 @@
+import sys
+sys.path.append("../..")
+
+from torch import Tensor
+
+from core.Transformers import Embeddings
+from core.utils.cleaner import *
+from core.ports.vector_store import VectorStore
+from core.models.question import QuestionVectorItem
+from core.utils.logger import logger
+
+
+class QuestionProcessor:
+    def __init__(self, 
+            embedding_model: Embeddings.Model,
+            vector_store: VectorStore
+        ) -> None:
+        
+        self.embedding_model = embedding_model
+        self.vector_store = vector_store
+
+    def run(self, question: str, top_k: int=5) -> list[str]:
+    
+        # TODO: infer CIK year from the question
+        # Or get all the info from the event (user provided)
+        # Check if the CIK and year exists (here or in front-end/api)
+
+        collection_name = "CIK0000001750"
+        partition_names = ["Y2018"]
+
+        question = self.clean_data(question)
+
+        self.vector_store.get_or_create_collection(
+            collection_name, 
+            partition_names,
+        )
+
+        embedding = self.embedding_model.get_embeddings(question)
+        question_vector_item = QuestionVectorItem(
+            embedding=[embedding.detach().cpu().numpy()],
+            field="embedding",
+            output_fields=["chunk_text"],
+            collection_name=collection_name,
+            partition_names=partition_names,
+        )
+        
+        return self.search_vector_store(question_vector_item, top_k)
+
+    def clean_data(self, data: str) -> str:
+        data = remove_spaces(data)
+        data = remove_special_characters(data)
+        return data
+
+    def search_vector_store(self, question_vector_item: QuestionVectorItem, top_k: int) -> list[str]:
+        return self.vector_store.search(
+            question_vector_item,
+            top_k,
+        )

@@ -24,15 +24,18 @@ class FilingProcessor:
         data_chunks = partition_html(text=data)
 
         collection_name = "CIK" + filing.cik
-        partition_name = filing.year
-        self.vector_store.get_or_create_collection(collection_name, partition_name)
+        partition_names = ["Y" + filing.year]
+        _, _, collection_created = self.vector_store.get_or_create_collection(
+            collection_name, 
+            partition_names,
+        )
 
         chunk_processor = Processor()
         all_chunks = chunk_processor.run(data_chunks, max_words_in_chunk=chunk_size)
 
         logger.info(f"Filing divided into {len(all_chunks)} chunks")
 
-        for chunk in all_chunks[:20]:
+        for chunk in all_chunks:
 
             chunk_text = chunk_processor.chunk_to_string(chunk)
             embedding = self.embedding_model.get_embeddings(chunk_text)
@@ -48,10 +51,16 @@ class FilingProcessor:
                 partition_name
             )
 
-            break
-
         logger.info(f"Inserted {len(all_chunks)} vectors into collection: " \
                     f"{collection_name}, partition: {partition_name}")
+        
+        if collection_created:
+            self.vector_store.create_index(
+                collection_name,
+                "embedding"
+            )
+
+        # TODO flush otherwise ?
 
     def clean_data(self, data: str) -> str:
         data = remove_tables(data)
