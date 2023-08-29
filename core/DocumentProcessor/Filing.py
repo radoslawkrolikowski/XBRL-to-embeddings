@@ -48,11 +48,11 @@ class FilingProcessor:
             self.insert_to_vector_store(
                 filing_vector_item,
                 collection_name,
-                partition_name
+                partition_names[0]
             )
 
         logger.info(f"Inserted {len(all_chunks)} vectors into collection: " \
-                    f"{collection_name}, partition: {partition_name}")
+                    f"{collection_name}, partition: {partition_names[0]}")
         
         if collection_created:
             self.vector_store.create_index(

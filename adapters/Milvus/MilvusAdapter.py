@@ -19,6 +19,7 @@ from core.ports.vector_store import VectorStore
 from core.models.filing import FilingVectorItem
 from core.models.question import QuestionVectorItem
 from core.models.collection_schema import schema
+from adapters.DynamoDB.DynamoDBAdapter import DynamoDBAdapter
 
 default_index_params = {
     "index_type": "DISKANN",
@@ -27,6 +28,8 @@ default_index_params = {
 }
 
 default_search_params = {"metric_type": "L2"}
+
+dynamo_db = DynamoDBAdapter()
 
 
 class Milvus(VectorStore):
@@ -122,6 +125,15 @@ class Milvus(VectorStore):
         logger.info(f"Loading the partition {question_vector_item.partition_names}" +
                     f", of a collection {question_vector_item.collection_name}")
         collection.load(partition_names=question_vector_item.partition_names)
+
+        for partition_name in question_vector_item.partition_names:
+            dynamo_db.put_loaded_milvus_collection_log(
+                collection_name=question_vector_item.collection_name,
+                partition_name=partition_name,
+            )
+
+        logger.info(f"Inserted loaded parition log for collection: {question_vector_item.collection_name},"
+                    + f"paritions: {question_vector_item.partition_names}")
 
         results = collection.search(
             data=question_vector_item.embedding, 
