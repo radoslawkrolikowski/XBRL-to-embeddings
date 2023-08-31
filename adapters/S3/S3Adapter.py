@@ -4,7 +4,7 @@ sys.path.append("../..")
 
 import boto3
 import botocore.exceptions
-from typing import Tuple
+from typing import Tuple, Generator
 
 import gzip
 
@@ -45,3 +45,27 @@ class S3(Bucket):
             obj_key=obj_key,
         ), None
     
+    def list_objects(self, bucket_name: str, prefix: str, exlude_files: list[str] = []) -> list[str]:
+        response = self.client.list_objects_v2(
+            Bucket=bucket_name,
+            Prefix=prefix,
+            MaxKeys=1000,
+        )
+
+        obj_keys = []
+        for item in response['Contents']:
+            for file in exlude_files:
+                if file not in item['Key']:
+                    obj_keys.append(item['Key'])
+
+        return obj_keys
+    
+
+    def list_objects_for_cik(self, bucket_name: str, cik: str, form_types: list[str], exlude_files: list[str]) -> list[str]:
+        all_obj_keys = []
+        for form_type in form_types:
+            prefix = f"{form_type}/{cik}"
+            obj_keys = self.list_objects(bucket_name, prefix, exlude_files)
+            all_obj_keys.extend(obj_keys)
+
+        return all_obj_keys

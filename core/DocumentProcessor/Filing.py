@@ -6,61 +6,73 @@ from core.ChunkProcessor.Chunk import Processor
 from core.Transformers import Embeddings
 from core.utils.cleaner import *
 from core.ports.vector_store import VectorStore
-from core.models.filing import Filing, FilingVectorItem
+from core.ports.bucket import Bucket
+from core.models.filing import FilingVectorItem
+from config.config import FILINGS_BUCKET_NAME
 from core.utils.logger import logger
 
 
 class FilingProcessor:
     def __init__(self, 
             embedding_model: Embeddings.Model,
-            vector_store: VectorStore
+            vector_store: VectorStore,
+            bucket: Bucket,
         ) -> None:
         
         self.embedding_model = embedding_model
         self.vector_store = vector_store
+        self.bucket = bucket
 
-    def run(self, filing: Filing, chunk_size=200):
-        data = self.clean_data(filing.data)
-        data_chunks = partition_html(text=data)
+    def run(self, obj_keys: list[str], chunk_size=200):
 
-        collection_name = "CIK" + filing.cik
-        partition_names = ["Y" + filing.year]
-        _, _, collection_created = self.vector_store.get_or_create_collection(
-            collection_name, 
-            partition_names,
-        )
+        for obj_key in obj_keys:
+            logger.info(f"Start processsing file: {obj_key}")
 
-        chunk_processor = Processor()
-        all_chunks = chunk_processor.run(data_chunks, max_words_in_chunk=chunk_size)
+            filing, err = self.bucket.get_filing(FILINGS_BUCKET_NAME, obj_key)
+            if err == FileNotFoundError:
+                raise FileNotFoundError(f"{obj_key} file not found in {FILINGS_BUCKET_NAME}")
 
-        logger.info(f"Filing divided into {len(all_chunks)} chunks")
+            data = self.clean_data(filing.data)
+            data_chunks = partition_html(text=data)
 
-        for chunk in all_chunks:
-
-            chunk_text = chunk_processor.chunk_to_string(chunk)
-            embedding = self.embedding_model.get_embeddings(chunk_text)
-            filing_vector_item = FilingVectorItem(
-                embedding=embedding,
-                chunk_text=chunk_text,
-                year=int(filing.year),
-                form_type=filing.form_type,
-            )
-            self.insert_to_vector_store(
-                filing_vector_item,
-                collection_name,
-                partition_names[0]
+            collection_name = "CIK" + filing.cik
+            partition_names = ["Y" + filing.year]
+            _, _, collection_created = self.vector_store.get_or_create_collection(
+                collection_name, 
+                partition_names,
             )
 
-        logger.info(f"Inserted {len(all_chunks)} vectors into collection: " \
-                    f"{collection_name}, partition: {partition_names[0]}")
-        
-        if collection_created:
-            self.vector_store.create_index(
-                collection_name,
-                "embedding"
-            )
+            chunk_processor = Processor()
+            all_chunks = chunk_processor.run(data_chunks, max_words_in_chunk=chunk_size)
 
-        # TODO flush otherwise ?
+            logger.info(f"Filing divided into {len(all_chunks)} chunks")
+
+            for chunk in all_chunks:
+
+                chunk_text = chunk_processor.chunk_to_string(chunk)
+                embedding = self.embedding_model.get_embeddings(chunk_text)
+                filing_vector_item = FilingVectorItem(
+                    embedding=embedding,
+                    chunk_text=chunk_text,
+                    year=int(filing.year),
+                    form_type=filing.form_type,
+                )
+                self.insert_to_vector_store(
+                    filing_vector_item,
+                    collection_name,
+                    partition_names[0]
+                )
+
+            logger.info(f"Inserted {len(all_chunks)} vectors into collection: " \
+                        f"{collection_name}, partition: {partition_names[0]}")
+            
+            if collection_created:
+                self.vector_store.create_index(
+                    collection_name,
+                    "embedding"
+                )
+
+            # TODO flush otherwise ?
 
     def clean_data(self, data: str) -> str:
         data = remove_tables(data)

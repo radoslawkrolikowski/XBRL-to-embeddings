@@ -27,8 +27,11 @@ def lambda_handler(event, context):
     if result:
         return result
 
-# event = {'obj_key': '10-K/0000001750/2018/07/a2236183z10-k.htm.gz'}
+# event = {'obj_keys': ['10-K/0000001750/2018/07/a2236183z10-k.htm.gz']}
 # lambda_handler(event, None)
 
-event = {"question": "What are the customers of the company products?"}
-print(lambda_handler(event, None))
+# event = {"question": "What are the customers of the company products?"}
+# print(lambda_handler(event, None))
+
+event = {'CIK': '0000001750'}
+lambda_handler(event, None)

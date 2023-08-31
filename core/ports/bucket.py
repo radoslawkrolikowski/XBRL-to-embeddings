@@ -14,3 +14,11 @@ class Bucket(ABC):
     def get_filing(self, bucket_name: str, obj_key: str, ungzip: bool = True) -> Tuple[Filing|None, FileNotFoundError|None]:
         pass
 
+    @abstractmethod
+    def list_objects(self, bucket_name: str, prefix: str, exlude_files: list[str] = []) -> list[str]:
+        pass
+
+    @abstractmethod
+    def list_objects_for_cik(self, bucket_name: str, cik: str, form_types: list[str], exlude_files: list[str]) -> list[str]:
+        pass
+
