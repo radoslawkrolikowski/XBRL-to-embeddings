@@ -29,9 +29,11 @@ class BulkFilingProcessor(FilingProcessor):
 
         logger.info(f"Start processsing CIK: {cik}")
 
+        collections_created: list = []
+
         obj_keys = self.bucket.list_objects_for_cik(FILINGS_BUCKET_NAME, cik, form_types, exclude_files)
 
-        for i, obj_key in enumerate(obj_keys[:2]):
+        for i, obj_key in enumerate(obj_keys):
 
             logger.info(f"Progress processsing files [{i} / {len(obj_keys)}]")
 
@@ -48,6 +50,9 @@ class BulkFilingProcessor(FilingProcessor):
                 collection_name, 
                 partition_names,
             )
+
+            if collection_created:
+                collections_created.append(collection_name)
 
             chunk_processor = Processor()
             all_chunks = chunk_processor.run(data_chunks, max_words_in_chunk=chunk_size)
@@ -73,10 +78,10 @@ class BulkFilingProcessor(FilingProcessor):
             logger.info(f"Inserted {len(all_chunks)} vectors into collection: " \
                         f"{collection_name}, partition: {partition_names[0]}")
             
-            if collection_created:
-                self.vector_store.create_index(
-                    collection_name,
-                    "embedding"
-                )
+        for collection_name in collections_created:
+            self.vector_store.create_index(
+                collection_name,
+                "embedding"
+            )
 
-            # TODO flush otherwise ?
+        # TODO flush otherwise ?
