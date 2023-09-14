@@ -22,14 +22,11 @@ class QuestionProcessor:
         self.vector_store = vector_store
         self.vector_store_text_compression = vector_store_text_compression
 
-    def run(self, question: str, top_k: int=5) -> list[str]:
+    def run(self, question: str, collection_name: str, partition_names: list[str], top_k: int=5) -> list[str]:
     
         # TODO: infer CIK year from the question
         # Or get all the info from the event (user provided)
         # Check if the CIK and year exists (here or in front-end/api)
-
-        collection_name = "CIK0000001750"
-        partition_names = ["Y2018"]
 
         question = self.clean_data(question)
 

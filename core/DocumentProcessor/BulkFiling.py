@@ -34,8 +34,6 @@ class BulkFilingProcessor(FilingProcessor):
 
         obj_keys = self.bucket.list_objects_for_cik(FILINGS_BUCKET_NAME, cik, form_types, exclude_files)
 
-        obj_keys = obj_keys[:2] # TODO remove
-
         for i, obj_key in enumerate(obj_keys):
 
             logger.info(f"Progress processsing files [{i} / {len(obj_keys)}]")
