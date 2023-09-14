@@ -19,9 +19,10 @@ class BulkFilingProcessor(FilingProcessor):
             embedding_model: Embeddings.Model,
             vector_store: VectorStore,
             bucket: Bucket,
+            vector_store_text_compression: str|None,
         ) -> None:
         
-        super().__init__(embedding_model, vector_store, bucket)
+        super().__init__(embedding_model, vector_store, bucket, vector_store_text_compression)
 
     def run(self, cik: str, chunk_size=200):
         form_types = ["10-K", "10-Q", "8-K", "DEF 14A"]
@@ -32,6 +33,8 @@ class BulkFilingProcessor(FilingProcessor):
         collections_created: list = []
 
         obj_keys = self.bucket.list_objects_for_cik(FILINGS_BUCKET_NAME, cik, form_types, exclude_files)
+
+        obj_keys = obj_keys[:2] # TODO remove
 
         for i, obj_key in enumerate(obj_keys):
 
@@ -63,6 +66,7 @@ class BulkFilingProcessor(FilingProcessor):
 
                 chunk_text = chunk_processor.chunk_to_string(chunk)
                 embedding = self.embedding_model.get_embeddings(chunk_text)
+                chunk_text = self.compress_text(chunk_text)
                 filing_vector_item = FilingVectorItem(
                     embedding=embedding,
                     chunk_text=chunk_text,

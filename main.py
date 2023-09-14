@@ -27,11 +27,12 @@ def lambda_handler(event, context):
     if result:
         return result
 
-# event = {'obj_keys': ['10-K/0000001750/2018/07/a2236183z10-k.htm.gz']}
+# event = {'obj_keys': ['10-K/0000001750/2018/07/a2236183z10-k.htm.gz'], 'vector_store_text_compression': "gzip"}
 # lambda_handler(event, None)
 
-# event = {"question": "What are the customers of the company products?"}
-# print(lambda_handler(event, None))
+event = {"question": "What are the customers of the company products?", 'vector_store_text_compression': "gzip"}
+results = lambda_handler(event, None)
+print(results)
 
-event = {'CIK': '0000001750'}
+# event = {'CIK': '0000001750', 'vector_store_text_compression': "gzip"}
 lambda_handler(event, None)

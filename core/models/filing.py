@@ -27,5 +27,5 @@ class FilingVectorItem:
             [self.form_type],
             [int8(self.year)],
             [self.chunk_text],
-            [self.embedding.detach().cpu().numpy()],   
+            [self.embedding.detach().cpu().numpy()],
         ]

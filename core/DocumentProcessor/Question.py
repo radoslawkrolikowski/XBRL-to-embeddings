@@ -1,6 +1,7 @@
 import sys
 sys.path.append("../..")
 
+import gzip
 from torch import Tensor
 
 from core.Transformers import Embeddings
@@ -13,11 +14,13 @@ from core.utils.logger import logger
 class QuestionProcessor:
     def __init__(self, 
             embedding_model: Embeddings.Model,
-            vector_store: VectorStore
+            vector_store: VectorStore,
+            vector_store_text_compression: str|None,
         ) -> None:
         
         self.embedding_model = embedding_model
         self.vector_store = vector_store
+        self.vector_store_text_compression = vector_store_text_compression
 
     def run(self, question: str, top_k: int=5) -> list[str]:
     
@@ -44,7 +47,11 @@ class QuestionProcessor:
             partition_names=partition_names,
         )
         
-        return self.search_vector_store(question_vector_item, top_k)
+        docs = self.search_vector_store(question_vector_item, top_k)
+        docs = [self.decompress_text(doc) for doc in docs]
+
+        return docs
+
 
     def clean_data(self, data: str) -> str:
         data = remove_spaces(data)
@@ -56,3 +63,9 @@ class QuestionProcessor:
             question_vector_item,
             top_k,
         )
+    
+    def decompress_text(self, text: str) -> str:
+        if self.vector_store_text_compression == "gzip":
+            return gzip.decompress(eval(text)).decode()
+        
+        return text

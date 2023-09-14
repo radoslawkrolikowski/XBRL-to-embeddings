@@ -11,17 +11,21 @@ from core.models.filing import FilingVectorItem
 from config.config import FILINGS_BUCKET_NAME
 from core.utils.logger import logger
 
+import gzip
+
 
 class FilingProcessor:
     def __init__(self, 
             embedding_model: Embeddings.Model,
             vector_store: VectorStore,
             bucket: Bucket,
+            vector_store_text_compression: str|None,
         ) -> None:
         
         self.embedding_model = embedding_model
         self.vector_store = vector_store
         self.bucket = bucket
+        self.vector_store_text_compression = vector_store_text_compression
 
     def run(self, obj_keys: list[str], chunk_size=200):
         collections_created: list = []
@@ -55,6 +59,7 @@ class FilingProcessor:
 
                 chunk_text = chunk_processor.chunk_to_string(chunk)
                 embedding = self.embedding_model.get_embeddings(chunk_text)
+                chunk_text = self.compress_text(chunk_text)
                 filing_vector_item = FilingVectorItem(
                     embedding=embedding,
                     chunk_text=chunk_text,
@@ -95,3 +100,9 @@ class FilingProcessor:
             collection_name,
             partition_name
         )
+
+    def compress_text(self, text: str) -> str:
+        if self.vector_store_text_compression == "gzip":
+            return str(gzip.compress(text.encode(), compresslevel=6))
+        
+        return text
