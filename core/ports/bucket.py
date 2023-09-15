@@ -19,6 +19,12 @@ class Bucket(ABC):
         pass
 
     @abstractmethod
-    def list_objects_for_cik(self, bucket_name: str, cik: str, form_types: list[str], exlude_files: list[str]) -> list[str]:
+    def list_objects_for_cik(
+        bucket_name: str,
+        cik: str,
+        form_types: list[str],
+        exlude_files: list[str],
+        date_range: tuple[str|None] = (None, None)
+    ) -> list[str]:
         pass
 

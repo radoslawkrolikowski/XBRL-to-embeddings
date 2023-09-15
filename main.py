@@ -35,5 +35,5 @@ event = {"question": "What are the customers of the company products?", 'vector_
 results = lambda_handler(event, None)
 print(results)
 
-# event = {'CIK': '0000001750', 'vector_store_text_compression': "gzip"}
+# event = {'CIK': '0000001750', 'vector_store_text_compression': "gzip", "start_date": "2018-01", "end_date": "2019-04"}
 lambda_handler(event, None)

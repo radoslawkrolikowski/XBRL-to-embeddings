@@ -24,7 +24,12 @@ class BulkVectorizeAndInsertFiling(Command):
 
     def execute(self) -> Union[None, Any]:
         cik = self.event['CIK']
+        date_range = (
+            self.event.get('start_date', None),
+            self.event.get('end_date', None)
+        )        
+
         vector_store_text_compression = self.event.get("vector_store_text_compression", None)
 
         filing_processor = BulkFilingProcessor(self.embedding_model, self.vector_store, self.bucket, vector_store_text_compression)
-        filing_processor.run(cik, chunk_size=200)
+        filing_processor.run(cik, date_range, chunk_size=200)

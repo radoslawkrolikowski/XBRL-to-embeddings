@@ -1,10 +1,11 @@
 import sys
 sys.path.append("../..")
 
-
+import re
 import boto3
 import botocore.exceptions
 from typing import Tuple, Generator
+from datetime import datetime, timedelta
 
 import gzip
 
@@ -55,17 +56,41 @@ class S3(Bucket):
         obj_keys = []
         for item in response['Contents']:
             for file in exlude_files:
-                if file not in item['Key']:
+                if file not in item['Key'] and item['Key'] not in obj_keys:
                     obj_keys.append(item['Key'])
 
         return obj_keys
     
 
-    def list_objects_for_cik(self, bucket_name: str, cik: str, form_types: list[str], exlude_files: list[str]) -> list[str]:
+    def list_objects_for_cik(self,
+        bucket_name: str,
+        cik: str,
+        form_types: list[str],
+        exlude_files: list[str],
+        date_range: tuple[str|None] = (None, None)
+        ) -> list[str]:
+
         all_obj_keys = []
         for form_type in form_types:
             prefix = f"{form_type}/{cik}"
             obj_keys = self.list_objects(bucket_name, prefix, exlude_files)
-            all_obj_keys.extend(obj_keys)
+
+            if date_range[0] or date_range[1]:
+                for obj_key in obj_keys:
+                    filing_date = re.findall("\/(\d{4}\/\d{1,2})\/", obj_key)
+                    if len(filing_date) <= 0:
+                        continue
+                    
+                    filing_date = datetime.strptime(filing_date[0], "%Y/%m")
+                    start_date = datetime.strptime(date_range[0], "%Y-%m") if date_range[0] else datetime.now() - timedelta(days=365*30)
+                    end_date = datetime.strptime(date_range[1], "%Y-%m") if date_range[1] else datetime.now() + timedelta(days=1)
+
+                    if filing_date >= end_date or filing_date <= start_date:
+                        continue
+
+                    all_obj_keys.append(obj_key)
+
+            else:
+                all_obj_keys.extend(obj_keys)
 
         return all_obj_keys

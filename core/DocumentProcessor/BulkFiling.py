@@ -24,7 +24,7 @@ class BulkFilingProcessor(FilingProcessor):
         
         super().__init__(embedding_model, vector_store, bucket, vector_store_text_compression)
 
-    def run(self, cik: str, chunk_size=200):
+    def run(self, cik: str, date_range: tuple[str|None], chunk_size=200):
         form_types = ["10-K", "10-Q", "8-K", "DEF 14A"]
         exclude_files = ["Financial_Report.xlsx"]
 
@@ -32,7 +32,13 @@ class BulkFilingProcessor(FilingProcessor):
 
         collections_created: list = []
 
-        obj_keys = self.bucket.list_objects_for_cik(FILINGS_BUCKET_NAME, cik, form_types, exclude_files)
+        obj_keys = self.bucket.list_objects_for_cik(
+            FILINGS_BUCKET_NAME,
+            cik,
+            form_types,
+            exclude_files,
+            date_range=date_range,
+        )
 
         for i, obj_key in enumerate(obj_keys):
 
