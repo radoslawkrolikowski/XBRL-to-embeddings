@@ -22,7 +22,7 @@ class QuestionProcessor:
         self.vector_store = vector_store
         self.vector_store_text_compression = vector_store_text_compression
 
-    def run(self, question: str, collection_name: str, partition_names: list[str], top_k: int=5) -> list[str]:
+    def run(self, question: str, collection_name: str, partition_names: list[str], top_k: int=5) -> dict:
     
         # TODO: infer CIK year from the question
         # Or get all the info from the event (user provided)
@@ -47,7 +47,10 @@ class QuestionProcessor:
         docs = self.search_vector_store(question_vector_item, top_k)
         docs = [self.decompress_text(doc) for doc in docs]
 
-        return docs
+        return {
+            "question": question,
+            "docs": docs
+        }
 
 
     def clean_data(self, data: str) -> str:
