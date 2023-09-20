@@ -1,4 +1,4 @@
 pymilvus
 transformers
-dotenv
+python-dotenv 
 boto3
