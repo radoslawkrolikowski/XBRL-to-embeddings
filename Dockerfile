@@ -5,4 +5,5 @@ RUN pip install -r requirements.txt
 
 COPY . ${LAMBDA_TASK_ROOT}
 
+
 CMD [ "main.lambda_handler" ]
