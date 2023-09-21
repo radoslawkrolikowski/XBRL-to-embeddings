@@ -1,18 +1,23 @@
-<FUNCTION_NAME>:
-  Type: AWS::Serverless::Function
-  Properties:
-    PackageType: Image
-    ImageUri: <IMAGE_URI>
-    ImageConfig:
-      Command:
-        - "main.lambda_handler"
-    Timeout: 120
-    Policies:
-    - AWSLambdaExecute
-    - Version: '2012-10-17' 
-      Statement:
-        - Effect: Allow
-          Action:
-            - route53:*
-          Resource: '*'
-    AutoPublishAlias: live
+AWSTemplateFormatVersion : '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: A sample SAM template for deploying Lambda functions.
+
+Resources:
+  <FUNCTION_NAME>:
+    Type: AWS::Serverless::Function
+    Properties:
+      PackageType: Image
+      ImageUri: <IMAGE_URI>
+      ImageConfig:
+        Command:
+          - "main.lambda_handler"
+      Timeout: 120
+      Policies:
+      - AWSLambdaExecute
+      - Version: '2012-10-17' 
+        Statement:
+          - Effect: Allow
+            Action:
+              - route53:*
+            Resource: '*'
+      AutoPublishAlias: live
