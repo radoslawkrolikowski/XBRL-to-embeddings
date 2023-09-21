@@ -7,7 +7,7 @@ Resources:
     Type: AWS::Serverless::Function
     Properties:
       PackageType: Image
-      ImageUri: <IMAGE_URI>
+      ImageUri: test-app:latest
       ImageConfig:
         Command:
           - "main.lambda_handler"
