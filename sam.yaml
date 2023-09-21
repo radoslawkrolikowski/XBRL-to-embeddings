@@ -1,0 +1,18 @@
+<FUNCTION_NAME>:
+  Type: AWS::Serverless::Function
+  Properties:
+    PackageType: Image
+    ImageUri: <IMAGE_URI>
+    ImageConfig:
+      Command:
+        - "main.lambda_handler"
+    Timeout: 120
+    Policies:
+    - AWSLambdaExecute
+    - Version: '2012-10-17' 
+      Statement:
+        - Effect: Allow
+          Action:
+            - route53:*
+          Resource: '*'
+    AutoPublishAlias: live
