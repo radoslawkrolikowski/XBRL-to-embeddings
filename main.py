@@ -11,7 +11,7 @@ from core.Command.CommandFactory import create_command
 print("5")
 
 print("LOAD MODEL")
-embedding_model = Embeddings.Model("./transformer_models/e5-small-v2")
+embedding_model = Embeddings.Model("/tmp/transformer_models")
 # vector_store = Milvus("localhost", 19530)
 print("BUCKET ADAPTER")
 bucket = S3()
