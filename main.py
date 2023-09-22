@@ -1,16 +1,19 @@
+print("START")
 from core.Transformers import Embeddings
 from core.models.command_deps import CommandDepsContainer
 from adapters.Milvus.MilvusAdapter import Milvus
 from adapters.S3.S3Adapter import S3
 from core.Command.CommandFactory import create_command
 
-
+print("LOAD MODEL")
 embedding_model = Embeddings.Model("./transformer_models/e5-small-v2")
 # vector_store = Milvus("localhost", 19530)
+print("BUCKET ADAPTER")
 bucket = S3()
 
 
 def lambda_handler(event, context):
+    print("START HANDLER FUNCTION")
     return event
 
 

@@ -2,6 +2,11 @@ pymilvus
 transformers
 python-dotenv 
 boto3
+dependency-injector
+lxml
+chardet
+nltk
+bs4
 
 --extra-index-url https://download.pytorch.org/whl/cpu
 torch
