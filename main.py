@@ -13,6 +13,7 @@ bucket = S3()
 def lambda_handler(event, context):
     return event
 
+
     # command_deps = CommandDepsContainer()
     # command_deps.embedding_model = embedding_model
     # command_deps.vector_store = vector_store
