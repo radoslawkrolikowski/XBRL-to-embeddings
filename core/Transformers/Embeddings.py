@@ -7,9 +7,9 @@ os.environ['TRANSFORMERS_CACHE'] = TRANSFORMERS_DIR
 
 # os.rename("./transformer_models/e5-small-v2", TRANSFORMERS_DIR)
 
-import shutil
-shutil.move("./transformer_models/e5-small-v2", TRANSFORMERS_DIR)
-
+# import shutil
+# shutil.copy("./transformer_models/e5-small-v2", TRANSFORMERS_DIR)
+os.system(f"cp ./transformer_models/e5-small-v2/* {TRANSFORMERS_DIR}")
 
 from torch import Tensor
 from transformers import AutoTokenizer, AutoModel
