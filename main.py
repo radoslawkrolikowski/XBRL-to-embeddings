@@ -1,4 +1,4 @@
-print("START")
+print("START IMPORT")
 from core.Transformers import Embeddings
 from core.models.command_deps import CommandDepsContainer
 from adapters.Milvus.MilvusAdapter import Milvus
