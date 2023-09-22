@@ -16,9 +16,12 @@
 # print("BUCKET ADAPTER")
 # bucket = S3()
 
+import os
 
 def lambda_handler(event, context):
     print("START HANDLER FUNCTION")
+    print(os.getcwd())
+    print(os.listdir())
     return event
 
 
