@@ -1,27 +1,24 @@
-# print("START IMPORT")
-# from core.Transformers import Embeddings
-# print("1")
-# from core.models.command_deps import CommandDepsContainer
-# print("2")
-# from adapters.Milvus.MilvusAdapter import Milvus
-# print("3")
-# from adapters.S3.S3Adapter import S3
-# print("4")
-# from core.Command.CommandFactory import create_command
-# print("5")
+print("START IMPORT")
+from core.Transformers import Embeddings
+print("1")
+from core.models.command_deps import CommandDepsContainer
+print("2")
+from adapters.Milvus.MilvusAdapter import Milvus
+print("3")
+from adapters.S3.S3Adapter import S3
+print("4")
+from core.Command.CommandFactory import create_command
+print("5")
 
-# print("LOAD MODEL")
-# embedding_model = Embeddings.Model("./transformer_models/e5-small-v2")
-# # vector_store = Milvus("localhost", 19530)
-# print("BUCKET ADAPTER")
-# bucket = S3()
+print("LOAD MODEL")
+embedding_model = Embeddings.Model("./transformer_models/e5-small-v2")
+# vector_store = Milvus("localhost", 19530)
+print("BUCKET ADAPTER")
+bucket = S3()
 
-import os
 
 def lambda_handler(event, context):
     print("START HANDLER FUNCTION")
-    print(os.getcwd())
-    print(os.listdir())
     return event
 
 
