@@ -9,7 +9,7 @@ os.environ['TRANSFORMERS_CACHE'] = TRANSFORMERS_DIR
 
 # import shutil
 # shutil.copy("./transformer_models/e5-small-v2", TRANSFORMERS_DIR)
-os.mkdir(TRANSFORMERS_DIR)
+os.makedirs(TRANSFORMERS_DIR, exist_ok=True)
 os.system(f"cp ./transformer_models/e5-small-v2/* {TRANSFORMERS_DIR}/")
 
 from torch import Tensor
