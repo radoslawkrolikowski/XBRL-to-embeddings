@@ -11,7 +11,7 @@ Resources:
       ImageConfig:
         Command:
           - "main.lambda_handler"
-      Timeout: 120
+      Timeout: 20
       Policies:
       - AWSLambdaExecute
       - Version: '2012-10-17' 
@@ -19,8 +19,21 @@ Resources:
           - Effect: Allow
             Action:
               - route53:*
+              - s3:GetObject
+              - s3:ListBucket
+              - dynamodb:GetItem
+              - dynamodb:PutItem
             Resource: '*'
       AutoPublishAlias: live
+      VpcConfig:
+        SecurityGroupIds:
+          - sg-086b7462f0076e817
+        SubnetIds:
+          - subnet-03799dcdc5bbafb9a
+          - subnet-069e4c7df6749c170
     Metadata:
       Dockerfile: Dockerfile
       DockerContext: .
+
+
+

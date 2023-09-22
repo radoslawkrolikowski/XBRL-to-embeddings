@@ -6,6 +6,8 @@ from transformers import AutoTokenizer, AutoModel
 
 class Model:
     def __init__(self, model_name: str) -> None:
+        "model_name is the name of the model or the path of the local directory"
+        
         self.tokenizer = AutoTokenizer.from_pretrained(model_name)
         self.model = AutoModel.from_pretrained(model_name)
 

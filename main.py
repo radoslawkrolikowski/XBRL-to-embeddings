@@ -5,30 +5,32 @@ from adapters.S3.S3Adapter import S3
 from core.Command.CommandFactory import create_command
 
 
-embedding_model = Embeddings.Model(model_name='intfloat/e5-small-v2')
-vector_store = Milvus("localhost", 19530)
+embedding_model = Embeddings.Model("./transformer_models/e5-small-v2")
+# vector_store = Milvus("localhost", 19530)
 bucket = S3()
 
 
 def lambda_handler(event, context):
+    return event
 
-    command_deps = CommandDepsContainer()
-    command_deps.embedding_model = embedding_model
-    command_deps.vector_store = vector_store
-    command_deps.bucket = bucket
+    # command_deps = CommandDepsContainer()
+    # command_deps.embedding_model = embedding_model
+    # command_deps.vector_store = vector_store
+    # command_deps.bucket = bucket
 
-    command = create_command(
-        event,
-        command_deps,
-    )
+    # command = create_command(
+    #     event,
+    #     command_deps,
+    # )
 
-    result = command.execute()
+    # result = command.execute()
 
-    if result:
-        return result
+    # if result:
+    #     return result
 
-event = {'obj_keys': ['10-K/0000001750/2018/07/a2236183z10-k.htm.gz'], 'vector_store_text_compression': "gzip"}
-lambda_handler(event, None)
+# ----------- TEST ----------- #
+# event = {'obj_keys': ['10-K/0000001750/2018/07/a2236183z10-k.htm.gz'], 'vector_store_text_compression': "gzip"}
+# lambda_handler(event, None)
 
 # event = {"question": "What are the customers of the company products?", 'vector_store_text_compression': "gzip",
 #          "cik": "CIK0000001750", "year": 2018}
