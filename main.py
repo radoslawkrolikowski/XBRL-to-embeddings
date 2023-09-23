@@ -1,22 +1,11 @@
-print("START IMPORT")
 from core.Transformers import Embeddings
-print("1")
 from core.models.command_deps import CommandDepsContainer
-print("2")
 from adapters.Milvus.MilvusAdapter import Milvus
-print("3")
 from adapters.S3.S3Adapter import S3
-print("4")
 from core.Command.CommandFactory import create_command
-print("5")
 
-import os
-print(os.listdir("/tmp/transformer_models"))
-
-print("LOAD MODEL")
 embedding_model = Embeddings.Model("/tmp/transformer_models")
 # vector_store = Milvus("localhost", 19530)
-print("BUCKET ADAPTER")
 bucket = S3()
 
 

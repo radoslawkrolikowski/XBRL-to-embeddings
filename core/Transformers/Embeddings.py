@@ -3,14 +3,10 @@ import os
 
 TRANSFORMERS_DIR = "/tmp/transformer_models"
 os.environ['TRANSFORMERS_CACHE'] = TRANSFORMERS_DIR
-
-
-# os.rename("./transformer_models/e5-small-v2", TRANSFORMERS_DIR)
-
-# import shutil
-# shutil.copy("./transformer_models/e5-small-v2", TRANSFORMERS_DIR)
 os.makedirs(TRANSFORMERS_DIR, exist_ok=True)
 os.system(f"cp ./transformer_models/e5-small-v2/* {TRANSFORMERS_DIR}/")
+
+import logging
 
 from torch import Tensor
 from transformers import AutoTokenizer, AutoModel
@@ -18,8 +14,11 @@ from transformers import AutoTokenizer, AutoModel
 
 class Model:
     def __init__(self, model_name: str) -> None:
-        "model_name is the name of the model or the path of the local directory"
+        """model_name is the name of the model or the path of the local directory.
+        On AWS lambda, model must be stored in writable directory (/tmp).
+        """
 
+        logging.info("Loading transformer models")
         self.tokenizer = AutoTokenizer.from_pretrained(model_name)
         self.model = AutoModel.from_pretrained(model_name)
 
