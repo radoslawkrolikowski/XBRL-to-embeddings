@@ -25,7 +25,7 @@ class BulkFilingProcessor(FilingProcessor):
         super().__init__(embedding_model, vector_store, bucket, vector_store_text_compression)
 
     def run(self, cik: str, date_range: tuple[str|None], chunk_size=200):
-        form_types = ["10-K", "10-Q", "8-K", "DEF 14A"]
+        form_types = ["10-K", "10-Q", "DEF 14A"]
         exclude_files = ["Financial_Report.xlsx"]
 
         logger.info(f"Start processsing CIK: {cik}")
