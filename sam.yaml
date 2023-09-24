@@ -29,8 +29,8 @@ Resources:
         SecurityGroupIds:
           - sg-086b7462f0076e817
         SubnetIds:
-          - subnet-03799dcdc5bbafb9a
-          - subnet-069e4c7df6749c170
+          - subnet-0be238c6d98ba6053
+          - subnet-099c02c675329ea95
     Metadata:
       Dockerfile: Dockerfile
       DockerContext: .
