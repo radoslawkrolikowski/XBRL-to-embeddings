@@ -37,7 +37,7 @@ def lambda_handler(event, context):
         return result
 
 
-event = {"question": "What are the risks associated with the business?", 'vector_store_text_compression': "gzip",
+event = {"question": "What was the total debt in 2018?", 'vector_store_text_compression': "gzip",
          "cik": "CIK0000001750", "years": [2018]}
 
 results = lambda_handler(event, None)
