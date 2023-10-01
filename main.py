@@ -5,7 +5,7 @@ from adapters.S3.S3Adapter import S3
 from core.Command.CommandFactory import create_command
 
 embedding_model = Embeddings.Model("/tmp/transformer_models")
-vector_store = Milvus("localhost", 19530)
+# vector_store = Milvus("localhost", 19530)
 bucket = S3()
 
 
@@ -13,18 +13,18 @@ def lambda_handler(event, context):
 
     command_deps = CommandDepsContainer()
     command_deps.embedding_model = embedding_model
-    command_deps.vector_store = vector_store
-    command_deps.bucket = bucket
+    # command_deps.vector_store = vector_store
+    # command_deps.bucket = bucket
 
-    command = create_command(
-        event,
-        command_deps,
-    )
+    # command = create_command(
+    #     event,
+    #     command_deps,
+    # )
 
-    result = command.execute()
+    # result = command.execute()
 
-    if result:
-        return result
+    # if result:
+    #     return result
 
 # ----------- TEST ----------- #
 # event = {'obj_keys': ['10-K/0000001750/2018/07/a2236183z10-k.htm.gz'], 'vector_store_text_compression': "gzip"}
@@ -35,5 +35,5 @@ def lambda_handler(event, context):
 # results = lambda_handler(event, None)
 # print(results)
 
-event = {'CIK': '0000001800', 'vector_store_text_compression': "gzip", "start_date": "2018-01", "end_date": "2019-04"}
-lambda_handler(event, None)
+# event = {'CIK': '0000001800', 'vector_store_text_compression': "gzip", "start_date": "2018-01", "end_date": "2019-04"}
+# lambda_handler(event, None)
