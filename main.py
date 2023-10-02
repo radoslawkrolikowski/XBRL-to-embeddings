@@ -16,10 +16,10 @@ def lambda_handler(event, context):
     # command_deps.vector_store = vector_store
     # command_deps.bucket = bucket
 
-    # command = create_command(
-    #     event,
-    #     command_deps,
-    # )
+    command = create_command(
+        event,
+        command_deps,
+    )
 
     # result = command.execute()
 

@@ -23,7 +23,14 @@ Resources:
               - s3:ListBucket
               - dynamodb:GetItem
               - dynamodb:PutItem
+              - sqs:*
             Resource: '*'
+      Events:
+        SQS_EVENTS:
+          Type: SQS
+          Properties:
+            Queue: <SQS_QUEUE_ARN>
+            BatchSize: 1
       AutoPublishAlias: live
       VpcConfig:
         SecurityGroupIds:
