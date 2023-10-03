@@ -2,8 +2,11 @@ import sys
 sys.path.append("../..")
 
 import boto3
+print("boto3 imported")
 from pytz import timezone
+print("pytz imported")
 from datetime import datetime
+print("datetime imported")
 
 from core.ports.nosql import NoSQL
 from config.config import LOADED_MILVUS_COLLECTIONS_TABLE_NAME
