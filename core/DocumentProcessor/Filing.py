@@ -1,18 +1,27 @@
 import sys
 sys.path.append("../..")
 
+print("Importing partition_html in Filing")
 from core.unstructured_v2.partition.html import partition_html
+print("Importing Processor in Filing")
 from core.ChunkProcessor.Chunk import Processor
+print("Importing Model in Filing")
 from core.Transformers.Embeddings import Model
+print("Importing cleaner in Filing")
 from core.utils.cleaner import *
+print("Importing VectorStore in Filing")
 from core.ports.vector_store import VectorStore
+print("Importing Bucket in Filing")
 from core.ports.bucket import Bucket
+print("Importing FilingVectorItem in Filing")
 from core.models.filing import FilingVectorItem
+print("Importing FILINGS_BUCKET_NAME in Filing")
 from config.config import FILINGS_BUCKET_NAME
 from core.utils.logger import logger
+print("logger imported in Filing")
 
 import gzip
-
+print("gzip imported in Filing")
 
 class FilingProcessor:
     def __init__(self, 
