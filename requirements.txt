@@ -7,6 +7,7 @@ lxml
 chardet
 nltk
 bs4
+numpy
 
 --extra-index-url https://download.pytorch.org/whl/cpu
 torch
