@@ -7,10 +7,8 @@ from torch import Tensor
 from transformers import AutoTokenizer, AutoModel
 
 def copy_model_to_temp_dir():
-    TRANSFORMERS_DIR = "/tmp/transformer_models"
-    os.environ['TRANSFORMERS_CACHE'] = TRANSFORMERS_DIR
-    os.makedirs(TRANSFORMERS_DIR, exist_ok=True)
-    os.system(f"cp ./transformer_models/e5-small-v2/* {TRANSFORMERS_DIR}/")
+    os.makedirs(os.getenv('TRANSFORMERS_CACHE'), exist_ok=True)
+    os.system(f"cp ./transformer_models/e5-small-v2/* {os.getenv('TRANSFORMERS_CACHE')}/")
 
 
 class Model:

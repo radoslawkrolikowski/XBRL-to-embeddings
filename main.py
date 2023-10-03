@@ -1,3 +1,7 @@
+import os
+TRANSFORMERS_DIR = "/tmp/transformer_models"
+os.environ['TRANSFORMERS_CACHE'] = TRANSFORMERS_DIR
+
 from core.Transformers import Embeddings
 print("Embeddings imported")
 from core.models.command_deps import CommandDepsContainer

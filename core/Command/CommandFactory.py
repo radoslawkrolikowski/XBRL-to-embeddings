@@ -1,7 +1,12 @@
+print("importing command")
 from core.ports.command import Command
+print("importing VectorizeAndInsertFiling")
 from core.Command.VectorizeAndInsertFiling import VectorizeAndInsertFiling
+print("importing VectorizeAndSearchQuestion")
 from core.Command.VectorizeAndSearchQuestion import VectorizeAndSearchQuestion
+print("importing BulkVectorizeAndInsertFiling")
 from core.Command.BulkVectorizeAndInsertFiling import BulkVectorizeAndInsertFiling
+print("importing CommandDepsContainer")
 from core.models.command_deps import CommandDepsContainer
 
 import json
