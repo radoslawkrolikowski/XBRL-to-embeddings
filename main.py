@@ -8,6 +8,8 @@ print("create_command imported")
 from config.config import MILVUS_NODE_PORT
 print("config imported")
 
+print("COPY MODEL")
+Embeddings.copy_model_to_temp_dir()
 print("LOADING MODEL")
 embedding_model = Embeddings.Model("/tmp/transformer_models")
 print("MODEL LOADED")
