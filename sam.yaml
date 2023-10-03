@@ -6,7 +6,7 @@ Resources:
   <FUNCTION_NAME>:
     Type: AWS::Serverless::Function
     Properties:
-      MemorySize: 1280
+      MemorySize: 2048
       PackageType: Image
       ImageConfig:
         Command:

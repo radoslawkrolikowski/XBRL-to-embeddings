@@ -5,13 +5,16 @@ from adapters.S3.S3Adapter import S3
 from core.Command.CommandFactory import create_command
 from config.config import MILVUS_NODE_PORT
 
-
+print("LOADING MODEL")
 embedding_model = Embeddings.Model("/tmp/transformer_models")
+print("MODEL LOADED")
+print("CONNECTING TO MILVUS")
 vector_store = Milvus("node-private-ip.k8s-dev.xyz", int(MILVUS_NODE_PORT))
 bucket = S3()
 
 
 def lambda_handler(event, context):
+    print("START LAMBDA HANDLER")
 
     command_deps = CommandDepsContainer()
     command_deps.embedding_model = embedding_model
