@@ -2,6 +2,9 @@ import os
 TRANSFORMERS_DIR = "/tmp/transformer_models"
 os.environ['TRANSFORMERS_CACHE'] = TRANSFORMERS_DIR
 
+print("MILVUS NODE PORT VAR:")
+print(os.getenv('MILVUS_NODE_PORT', None))
+
 from core.Transformers import Embeddings
 print("Embeddings imported")
 from core.models.command_deps import CommandDepsContainer
