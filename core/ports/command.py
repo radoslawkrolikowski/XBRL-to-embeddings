@@ -5,7 +5,7 @@ from typing import (
     Any,
 )
 
-from core.Transformers import Embeddings
+from core.Transformers.Embeddings import Model
 from core.ports.vector_store import VectorStore
 from core.ports.bucket import Bucket
 
@@ -13,7 +13,7 @@ from core.ports.bucket import Bucket
 class Command(ABC):
     @abstractmethod
     def __init__(self, 
-        embedding_model: Embeddings.Model,
+        embedding_model: Model,
         vector_store: VectorStore,
         bucket: Bucket,
         event: dict,       

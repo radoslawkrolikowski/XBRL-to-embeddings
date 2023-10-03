@@ -3,7 +3,6 @@ print("Embeddings imported")
 from core.models.command_deps import CommandDepsContainer
 print("CommandDepsContainer imported")
 
-
 from core.Command.CommandFactory import create_command
 print("create_command imported")
 from config.config import MILVUS_NODE_PORT

@@ -2,9 +2,8 @@ import sys
 sys.path.append("../..")
 
 import gzip
-from torch import Tensor
 
-from core.Transformers import Embeddings
+from core.Transformers.Embeddings import Model 
 from core.utils.cleaner import *
 from core.ports.vector_store import VectorStore
 from core.models.question import QuestionVectorItem
@@ -13,7 +12,7 @@ from core.utils.logger import logger
 
 class QuestionProcessor:
     def __init__(self, 
-            embedding_model: Embeddings.Model,
+            embedding_model: Model,
             vector_store: VectorStore,
             vector_store_text_compression: str|None,
         ) -> None:

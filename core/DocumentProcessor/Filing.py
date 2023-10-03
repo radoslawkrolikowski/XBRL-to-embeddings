@@ -3,7 +3,7 @@ sys.path.append("../..")
 
 from core.unstructured_v2.partition.html import partition_html
 from core.ChunkProcessor.Chunk import Processor
-from core.Transformers import Embeddings
+from core.Transformers.Embeddings import Model
 from core.utils.cleaner import *
 from core.ports.vector_store import VectorStore
 from core.ports.bucket import Bucket
@@ -16,7 +16,7 @@ import gzip
 
 class FilingProcessor:
     def __init__(self, 
-            embedding_model: Embeddings.Model,
+            embedding_model: Model,
             vector_store: VectorStore,
             bucket: Bucket,
             vector_store_text_compression: str|None,

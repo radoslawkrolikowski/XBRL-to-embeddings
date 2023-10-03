@@ -7,12 +7,12 @@ from core.ports.command import Command
 from core.ports.vector_store import VectorStore
 from core.ports.bucket import Bucket
 from core.DocumentProcessor.BulkFiling import BulkFilingProcessor
-from core.Transformers import Embeddings
+from core.Transformers.Embeddings import Model
 
 
 class BulkVectorizeAndInsertFiling(Command):
     def __init__(self, 
-        embedding_model: Embeddings.Model,
+        embedding_model: Model,
         vector_store: VectorStore,
         bucket: Bucket,
         event: dict,          
