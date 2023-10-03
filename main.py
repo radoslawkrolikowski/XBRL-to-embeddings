@@ -1,9 +1,15 @@
 from core.Transformers import Embeddings
+print("Embeddings imported")
 from core.models.command_deps import CommandDepsContainer
+print("CommandDepsContainer imported")
 from adapters.Milvus.MilvusAdapter import Milvus
+print("Milvus imported")
 from adapters.S3.S3Adapter import S3
+print("S3 imported")
 from core.Command.CommandFactory import create_command
+print("create_command imported")
 from config.config import MILVUS_NODE_PORT
+print("config imported")
 
 print("LOADING MODEL")
 embedding_model = Embeddings.Model("/tmp/transformer_models")
