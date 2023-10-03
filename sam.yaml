@@ -6,7 +6,7 @@ Resources:
   <FUNCTION_NAME>:
     Type: AWS::Serverless::Function
     Properties:
-      MemorySize: 1024
+      MemorySize: 1280
       PackageType: Image
       ImageConfig:
         Command:
@@ -24,6 +24,7 @@ Resources:
               - dynamodb:GetItem
               - dynamodb:PutItem
               - sqs:*
+              - ssm:*
             Resource: '*'
       Events:
         SqsEvent:

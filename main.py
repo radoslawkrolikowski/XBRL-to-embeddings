@@ -3,9 +3,11 @@ from core.models.command_deps import CommandDepsContainer
 from adapters.Milvus.MilvusAdapter import Milvus
 from adapters.S3.S3Adapter import S3
 from core.Command.CommandFactory import create_command
+from config.config import MILVUS_NODE_PORT
+
 
 embedding_model = Embeddings.Model("/tmp/transformer_models")
-# vector_store = Milvus("localhost", 19530)
+vector_store = Milvus("node-private-ip.k8s-dev.xyz", int(MILVUS_NODE_PORT))
 bucket = S3()
 
 
@@ -13,18 +15,18 @@ def lambda_handler(event, context):
 
     command_deps = CommandDepsContainer()
     command_deps.embedding_model = embedding_model
-    # command_deps.vector_store = vector_store
-    # command_deps.bucket = bucket
+    command_deps.vector_store = vector_store
+    command_deps.bucket = bucket
 
     command = create_command(
         event,
         command_deps,
     )
 
-    # result = command.execute()
+    result = command.execute()
 
-    # if result:
-    #     return result
+    if result:
+        return result
 
 # ----------- TEST ----------- #
 # event = {'obj_keys': ['10-K/0000001750/2018/07/a2236183z10-k.htm.gz'], 'vector_store_text_compression': "gzip"}
