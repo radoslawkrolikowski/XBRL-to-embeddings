@@ -12,6 +12,9 @@ Resources:
         Command:
           - "main.lambda_handler"
       Timeout: 20
+      Environment:
+          Variables:
+            MILVUS_NODE_PORT: 30133
       Policies:
       - AWSLambdaExecute
       - Version: '2012-10-17' 
