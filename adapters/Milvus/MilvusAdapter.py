@@ -1,6 +1,5 @@
 import sys
 sys.path.append("../..")
-print("SYS PATH CHANGED")
 
 from pymilvus import (
     Index,
@@ -9,26 +8,18 @@ from pymilvus import (
     Collection,
     utility,
 )
-print("pymilvus imported")
 
 from typing import (
     Tuple,
     Dict,
 )
-print("typing imported")
 
 from core.utils.logger import logger
-print("logger imported")
 from core.ports.vector_store import VectorStore
-print("VectorStore imported")
 from core.models.filing import FilingVectorItem
-print("FilingVectorItem imported")
 from core.models.question import QuestionVectorItem
-print("QuestionVectorItem imported")
 from core.models.collection_schema import schema
-print("schema imported")
 from adapters.DynamoDB.DynamoDBAdapter import DynamoDBAdapter
-print("DynamoDBAdapter imported")
 
 default_index_params = {
     "index_type": "DISKANN",
@@ -39,7 +30,6 @@ default_index_params = {
 default_search_params = {"metric_type": "L2"}
 
 dynamo_db = DynamoDBAdapter()
-print("DynamoDB adapter instantiated")
 
 
 class Milvus(VectorStore):

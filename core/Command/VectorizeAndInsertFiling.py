@@ -3,17 +3,12 @@ from typing import (
     Any,
 )
 
-print("Importing Command in VectorizeAndInsertFiling")
 from core.ports.command import Command
-print("Importing VectorStore in VectorizeAndInsertFiling")
 from core.ports.vector_store import VectorStore
-print("Importing Bucket in VectorizeAndInsertFiling")
 from core.ports.bucket import Bucket
-print("Importing FilingProcessor in VectorizeAndInsertFiling")
 from core.DocumentProcessor.Filing import FilingProcessor
-print("Importing Model in VectorizeAndInsertFiling")
 from core.Transformers.Embeddings import Model
-print("Model imported in VectorizeAndInsertFiling")
+
 
 class VectorizeAndInsertFiling(Command):
     def __init__(self, 
