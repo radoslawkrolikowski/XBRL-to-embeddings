@@ -24,11 +24,7 @@ Resources:
               - dynamodb:GetItem
               - dynamodb:PutItem
               - sqs:*
-              - ssm:*
             Resource: '*'
-      Environment:
-        Variables:
-          MILVUS_NODE_PORT: arn:aws:ssm:us-east-1:730145438842:parameter/MILVUS_NODE_PORT
       Events:
         SqsEvent:
           Type: SQS
