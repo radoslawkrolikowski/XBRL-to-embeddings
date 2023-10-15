@@ -15,6 +15,11 @@ embedding_model = Embeddings.Model("/tmp/transformer_models")
 
 from adapters.Milvus.MilvusAdapter import Milvus
 from adapters.S3.S3Adapter import S3
+
+import socket
+dns = socket.gethostbyname('node-private-ip.k8s-dev.xyz')
+print("MILVUS IP: ", dns)
+
 vector_store = Milvus("node-private-ip.k8s-dev.xyz", int(MILVUS_NODE_PORT))
 bucket = S3()
 
