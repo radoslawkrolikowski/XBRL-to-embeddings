@@ -2,9 +2,6 @@ import os
 TRANSFORMERS_DIR = "/tmp/transformer_models"
 os.environ['TRANSFORMERS_CACHE'] = TRANSFORMERS_DIR
 
-print("MILVUS NODE PORT VAR:")
-print(os.getenv('MILVUS_NODE_PORT', None))
-
 from core.Transformers import Embeddings
 from core.models.command_deps import CommandDepsContainer
 from core.Command.CommandFactory import create_command
@@ -15,10 +12,6 @@ embedding_model = Embeddings.Model("/tmp/transformer_models")
 
 from adapters.Milvus.MilvusAdapter import Milvus
 from adapters.S3.S3Adapter import S3
-
-import socket
-dns = socket.gethostbyname('node-private-ip.k8s-dev.xyz')
-print("MILVUS IP: ", dns)
 
 vector_store = Milvus("node-private-ip.k8s-dev.xyz", int(MILVUS_NODE_PORT))
 bucket = S3()

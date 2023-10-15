@@ -11,7 +11,7 @@ Resources:
       ImageConfig:
         Command:
           - "main.lambda_handler"
-      Timeout: 20
+      Timeout: 300
       Environment:
           Variables:
             MILVUS_NODE_PORT: 30133
