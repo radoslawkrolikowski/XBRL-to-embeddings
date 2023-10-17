@@ -56,6 +56,7 @@ while True:
 
         # command.execute()
 
+
         print("Deleting message")
 
         sqs.delete_message(
