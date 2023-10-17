@@ -28,17 +28,21 @@ command_deps.embedding_model = embedding_model
 command_deps.vector_store = vector_store
 command_deps.bucket = bucket
 
+no_messages_counter = 0
 
 while True:
 
     response = sqs.receive_message(
-        QueueUrl=QUEUE_URL, MaxNumberOfMessages=10, WaitTimeSeconds=30
+        QueueUrl=QUEUE_URL, MaxNumberOfMessages=10, WaitTimeSeconds=20
     )
 
     print("Got %d messages", len(response["Messages"]))
 
     if not response.get('Messages', None):
-        break
+        if no_messages_counter > 10:
+            break
+
+        no_messages_counter += 1
 
     for message in response["Messages"]:
         message_body = message["Body"]
