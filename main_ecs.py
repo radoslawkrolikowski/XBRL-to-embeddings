@@ -11,8 +11,10 @@ from core.utils.event_ecs import create_event
 import boto3
 sqs = boto3.resource('sqs')
 
-Embeddings.copy_model_to_temp_dir()
-embedding_model = Embeddings.Model("/tmp/transformer_models")
+# Embeddings.copy_model_to_temp_dir()
+# embedding_model = Embeddings.Model("/tmp/transformer_models")
+embedding_model = Embeddings.Model("./transformer_models/e5-small-v2")
+
 
 from adapters.Milvus.MilvusAdapter import Milvus
 from adapters.S3.S3Adapter import S3
