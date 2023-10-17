@@ -36,7 +36,7 @@ while True:
         QueueUrl=QUEUE_URL, MaxNumberOfMessages=10, WaitTimeSeconds=20
     )
 
-    print("Got %d messages", len(response["Messages"]))
+    print("Got %d messages", len(response.get('Messages', [])))
 
     if not response.get('Messages', None):
         if no_messages_counter > 10:
