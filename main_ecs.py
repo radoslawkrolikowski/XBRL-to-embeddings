@@ -9,7 +9,7 @@ from config.config import MILVUS_NODE_PORT, QUEUE_URL
 from core.utils.event_ecs import create_event
 
 import boto3
-sqs = boto3.resource('sqs')
+sqs = boto3.client('sqs')
 
 # Embeddings.copy_model_to_temp_dir()
 # embedding_model = Embeddings.Model("/tmp/transformer_models")
