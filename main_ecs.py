@@ -9,6 +9,7 @@ from config.config import MILVUS_NODE_PORT, QUEUE_URL
 from core.utils.event_ecs import create_event
 
 import logging
+import json
 import boto3
 sqs = boto3.client('sqs')
 
@@ -26,7 +27,7 @@ command_deps.vector_store = vector_store
 command_deps.bucket = bucket
 
 no_messages_counter = 0
-no_messages_threshold = 20
+no_messages_threshold = 30
 
 while True:
 
@@ -37,19 +38,29 @@ while True:
     messages = response.get('Messages', [])
 
     if not messages:
-        logging.info("No messages received on attempt: [ %d / %d ]", no_messages_counter, no_messages_threshold)
         if no_messages_counter > no_messages_threshold:
             logging.info("No more messages. Stopping the app ...")
             break
 
         no_messages_counter += 1
 
-    logging.info("Received %d messages, starting processing ...", len(messages))
+    logging.info("%d messages received on attempt: [ %d / %d ]", len(messages), no_messages_counter, no_messages_threshold)
 
-    for message in messages:
+    for i, message in enumerate(messages):
+        logging.info("Start processing message: [ %d / %d ]", i, len(messages))
+
         message_body = message["Body"]
+        message_json = json.loads(message_body)
+        receipt_handle = message['ReceiptHandle']
 
-        event = create_event(message_body)
+        if message_json.get("CIK", None):
+            sqs.change_message_visibility(
+                QueueUrl=QUEUE_URL,
+                ReceiptHandle=receipt_handle,
+                VisibilityTimeout=60*60*1
+            )
+
+        event = create_event(message_json)
 
         command = create_command(
             event,
@@ -59,10 +70,10 @@ while True:
         command.execute()
 
         sqs.delete_message(
-            QueueUrl=QUEUE_URL, ReceiptHandle=message["ReceiptHandle"]
+            QueueUrl=QUEUE_URL, ReceiptHandle=receipt_handle
         )
 
-    logging.info("Processing of the current batch of messages finished")
+        logging.info("Processing of message [ %d / %d ] finished", i, len(messages))
 
 
 

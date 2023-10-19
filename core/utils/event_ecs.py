@@ -1,9 +1,7 @@
 import os
-import json
 
-def create_event(sqs_message_body: str) -> dict:
 
-    message = json.loads(sqs_message_body)
+def create_event(message: dict) -> dict:
 
     vector_store_text_compression = os.environ.get('VECTOR_STORE_TEXT_COMPRESSION', None)
 
