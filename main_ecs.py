@@ -8,19 +8,16 @@ from core.Command.CommandFactory import create_command
 from config.config import MILVUS_NODE_PORT, QUEUE_URL
 from core.utils.event_ecs import create_event
 
+import logging
 import boto3
 sqs = boto3.client('sqs')
 
-# Embeddings.copy_model_to_temp_dir()
-# embedding_model = Embeddings.Model("/tmp/transformer_models")
 embedding_model = Embeddings.Model("./transformer_models/e5-small-v2")
-
 
 from adapters.Milvus.MilvusAdapter import Milvus
 from adapters.S3.S3Adapter import S3
 
-# vector_store = Milvus("node-private-ip.k8s-dev.xyz", int(MILVUS_NODE_PORT))
-vector_store = None
+vector_store = Milvus("node-private-ip.k8s-dev.xyz", int(MILVUS_NODE_PORT))
 bucket = S3()
 
 command_deps = CommandDepsContainer()
@@ -29,6 +26,7 @@ command_deps.vector_store = vector_store
 command_deps.bucket = bucket
 
 no_messages_counter = 0
+no_messages_threshold = 20
 
 while True:
 
@@ -38,36 +36,33 @@ while True:
 
     messages = response.get('Messages', [])
 
-    print("Got %d messages", len(messages))
-
     if not messages:
-        if no_messages_counter > 10:
+        logging.info("No messages received on attempt: [ %d / %d ]", no_messages_counter, no_messages_threshold)
+        if no_messages_counter > no_messages_threshold:
+            logging.info("No more messages. Stopping the app ...")
             break
 
         no_messages_counter += 1
 
+    logging.info("Received %d messages, starting processing ...", len(messages))
+
     for message in messages:
         message_body = message["Body"]
 
-        import time
-        print("Sleeping ...")
-        time.sleep(20)
+        event = create_event(message_body)
 
-        # event = create_event(message_body)
+        command = create_command(
+            event,
+            command_deps,
+        )
 
-        # command = create_command(
-        #     event,
-        #     command_deps,
-        # )
-
-        # command.execute()
-
-
-        print("Deleting message")
+        command.execute()
 
         sqs.delete_message(
             QueueUrl=QUEUE_URL, ReceiptHandle=message["ReceiptHandle"]
         )
+
+    logging.info("Processing of the current batch of messages finished")
 
 
 
