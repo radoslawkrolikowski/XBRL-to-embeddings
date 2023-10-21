@@ -39,7 +39,7 @@ def lambda_handler(event, context):
 # lambda_handler(event, None)
 
 # event = {"question": "What are the customers of the company products?", 'vector_store_text_compression': "gzip",
-#          "cik": "CIK0000001750", "year": 2018}
+#          "question_cik": "CIK0000001750", "year": 2018}
 # results = lambda_handler(event, None)
 # print(results)
 

@@ -25,7 +25,7 @@ class VectorizeAndSearchQuestion(Command):
 
     def execute(self) -> Union[None, Any]:
         question = self.event['question']
-        collection_name = self.event['cik']
+        collection_name = self.event['question_cik']
         collection_name = "CIK" + collection_name if "CIK" not in collection_name else collection_name
         partition_names = ["Y" + str(x) for x in self.event['years']]
         vector_store_text_compression = self.event.get("vector_store_text_compression", None)
