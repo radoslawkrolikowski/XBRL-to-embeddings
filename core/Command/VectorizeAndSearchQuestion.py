@@ -9,6 +9,7 @@ from core.ports.bucket import Bucket
 from core.DocumentProcessor.Question import QuestionProcessor
 from core.Transformers.Embeddings import Model 
 from core.utils.logger import logger
+from core.PromptBuilder.builder import GenericQAPromptBuilder
 
 
 class VectorizeAndSearchQuestion(Command):
@@ -29,8 +30,14 @@ class VectorizeAndSearchQuestion(Command):
         collection_name = "CIK" + collection_name if "CIK" not in collection_name else collection_name
         partition_names = ["Y" + str(x) for x in self.event['years']]
         vector_store_text_compression = self.event.get("vector_store_text_compression", None)
+        build_prompt = self.event.get("build_prompt", False)
 
         logger.info("Start processsing question")
 
         question_processor = QuestionProcessor(self.embedding_model, self.vector_store, vector_store_text_compression)
-        return question_processor.run(question, collection_name, partition_names, top_k=5)
+        docs = question_processor.run(question, collection_name, partition_names, top_k=5)
+
+        if build_prompt:
+            return GenericQAPromptBuilder(docs['question'], docs['docs'])
+        
+        return docs
