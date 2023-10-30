@@ -17,7 +17,8 @@ class Processor:
         for element in elements:
 
             element = element.to_dict()
-            element_dict = {}
+            page_number = element['metadata']['page_number']
+            element_dict = {'Page': page_number}
 
             if is_chunk_title(element):
                 last_title = element['text']

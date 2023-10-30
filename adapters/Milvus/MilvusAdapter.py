@@ -144,6 +144,20 @@ class Milvus(VectorStore):
             consistency_level="Eventually"
         )
 
-        return [hit.entity.get("chunk_text") for hits in results for hit in hits]
+        docs, pages, obj_keys = [], [], []
+
+        for hits in results:
+            for hit in hits:
+                docs.append(hit.entity.get("chunk_text"))
+                pages.append(hit.entity.get("page"))
+                obj_keys.append(hit.entity.get("obj_key"))
+
+        return {
+            'docs': docs,
+            'pages': pages,
+            'obj_keys': obj_keys
+        }
+
+        # return [hit.entity.get("chunk_text") for hits in results for hit in hits]
 
          

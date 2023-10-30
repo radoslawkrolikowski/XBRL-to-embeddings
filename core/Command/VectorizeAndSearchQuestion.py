@@ -35,9 +35,13 @@ class VectorizeAndSearchQuestion(Command):
         logger.info("Start processsing question")
 
         question_processor = QuestionProcessor(self.embedding_model, self.vector_store, vector_store_text_compression)
-        docs = question_processor.run(question, collection_name, partition_names, top_k=5)
+        results = question_processor.run(question, collection_name, partition_names, top_k=5)
 
         if build_prompt:
-            return GenericQAPromptBuilder(docs['question'], docs['docs'])
+            return {
+                'prompt': GenericQAPromptBuilder(results['question'], results['docs']),
+                'pages': results['pages'],
+                'obj_keys': results['obj_keys'],
+            }
         
-        return docs
+        return results

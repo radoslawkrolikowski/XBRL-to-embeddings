@@ -65,7 +65,10 @@ class FilingProcessor:
                     chunk_text=chunk_text,
                     year=int(filing.year),
                     form_type=filing.form_type,
+                    page=int(chunk[0]['Page']),
+                    obj_key=obj_key
                 )
+
                 self.insert_to_vector_store(
                     filing_vector_item,
                     collection_name,

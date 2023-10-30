@@ -43,12 +43,14 @@ class QuestionProcessor:
             partition_names=partition_names,
         )
         
-        docs = self.search_vector_store(question_vector_item, top_k)
-        docs = [self.decompress_text(doc) for doc in docs]
+        results = self.search_vector_store(question_vector_item, top_k)
+        docs = [self.decompress_text(doc) for doc in results['docs']]
 
         return {
             "question": question,
-            "docs": docs
+            "docs": docs,
+            "pages": results['pages'],
+            "obj_keys": results['obj_keys'],
         }
 
 
