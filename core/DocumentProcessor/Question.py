@@ -38,7 +38,7 @@ class QuestionProcessor:
         question_vector_item = QuestionVectorItem(
             embedding=[embedding.detach().cpu().numpy()],
             field="embedding",
-            output_fields=["chunk_text"],
+            output_fields=["chunk_text", "page", "obj_key"],
             collection_name=collection_name,
             partition_names=partition_names,
         )
