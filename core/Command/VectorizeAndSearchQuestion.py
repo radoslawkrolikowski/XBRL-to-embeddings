@@ -40,8 +40,8 @@ class VectorizeAndSearchQuestion(Command):
         if build_prompt:
             return {
                 'prompt': GenericQAPromptBuilder(results['question'], results['docs']),
-                'pages': results['pages'],
                 'obj_keys': results['obj_keys'],
+                'titles': results['titles']
             }
         
         return results

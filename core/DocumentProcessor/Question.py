@@ -38,19 +38,20 @@ class QuestionProcessor:
         question_vector_item = QuestionVectorItem(
             embedding=[embedding.detach().cpu().numpy()],
             field="embedding",
-            output_fields=["chunk_text", "page", "obj_key"],
+            output_fields=["chunk_text", "obj_key"],
             collection_name=collection_name,
             partition_names=partition_names,
         )
         
         results = self.search_vector_store(question_vector_item, top_k)
         docs = [self.decompress_text(doc) for doc in results['docs']]
+        titles = self.get_doc_titles(docs)
 
         return {
             "question": question,
             "docs": docs,
-            "pages": results['pages'],
             "obj_keys": results['obj_keys'],
+            "titles": titles,
         }
 
 
@@ -70,3 +71,11 @@ class QuestionProcessor:
             return gzip.decompress(eval(text)).decode()
         
         return text
+    
+    def get_doc_titles(docs: list[str]) -> list[str]:
+        titles = []
+
+        for doc in docs:
+            pass
+
+        return titles

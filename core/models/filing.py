@@ -19,7 +19,6 @@ class FilingVectorItem:
     chunk_text: str
     year: int
     form_type: str
-    page: int
     obj_key: str
 
     def to_list(self) -> list[list]:
@@ -28,6 +27,5 @@ class FilingVectorItem:
             [int8(self.year)],
             [self.chunk_text],
             [self.embedding.detach().cpu().numpy()],
-            [int8(self.page)],
             [self.obj_key]
         ]
