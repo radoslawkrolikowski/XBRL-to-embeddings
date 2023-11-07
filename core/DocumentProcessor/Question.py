@@ -72,7 +72,7 @@ class QuestionProcessor:
         
         return text
     
-    def get_doc_titles(docs: list[str]) -> list[str]:
+    def get_doc_titles(self, docs: list[str]) -> list[str]:
         titles = []
 
         for doc in docs:
