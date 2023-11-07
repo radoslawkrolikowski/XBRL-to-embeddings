@@ -2,6 +2,7 @@ import sys
 sys.path.append("../..")
 
 import gzip
+import re
 
 from core.Transformers.Embeddings import Model 
 from core.utils.cleaner import *
@@ -76,6 +77,8 @@ class QuestionProcessor:
         titles = []
 
         for doc in docs:
-            pass
+            section_titles = re.findall(r"Title: (.*?), Content:", doc)
+            section_titles = section_titles if section_titles else [""]
+            titles.append(section_titles[0])
 
         return titles
