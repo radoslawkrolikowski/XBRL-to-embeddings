@@ -12,7 +12,7 @@ Resources:
         Command:
           - "main.lambda_handler"
         EntryPoint:
-          - "entrypoint.sh"
+          - "/lambda-entrypoint.sh"
       Timeout: 300
       Environment:
           Variables:

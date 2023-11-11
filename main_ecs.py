@@ -47,7 +47,7 @@ while True:
     logging.info("%d messages received on attempt: [ %d / %d ]", len(messages), no_messages_counter, no_messages_threshold)
 
     for i, message in enumerate(messages):
-        logging.info("Start processing message: [ %d / %d ]", i, len(messages))
+        logging.info("Start processing message: [ %d / %d ]", i+1, len(messages))
 
         message_body = message["Body"]
         message_json = json.loads(message_body)
@@ -73,7 +73,7 @@ while True:
             QueueUrl=QUEUE_URL, ReceiptHandle=receipt_handle
         )
 
-        logging.info("Processing of message [ %d / %d ] finished", i, len(messages))
+        logging.info("Processing of message [ %d / %d ] finished", i+1, len(messages))
 
 
 

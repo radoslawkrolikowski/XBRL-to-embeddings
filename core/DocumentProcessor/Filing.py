@@ -63,30 +63,30 @@ class FilingProcessor:
                 chunk_text = chunk_processor.chunk_to_string(chunk)
                 chunk_text = "passage: \n" + chunk_text
 
-        #         embedding = self.embedding_model.get_embeddings(chunk_text)
-        #         chunk_text = self.compress_text(chunk_text)
-        #         filing_vector_item = FilingVectorItem(
-        #             embedding=embedding,
-        #             chunk_text=chunk_text,
-        #             year=int(filing.year),
-        #             form_type=filing.form_type,
-        #             obj_key=obj_key
-        #         )
+                embedding = self.embedding_model.get_embeddings(chunk_text)
+                chunk_text = self.compress_text(chunk_text)
+                filing_vector_item = FilingVectorItem(
+                    embedding=embedding,
+                    chunk_text=chunk_text,
+                    year=int(filing.year),
+                    form_type=filing.form_type,
+                    obj_key=obj_key
+                )
 
-        #         self.insert_to_vector_store(
-        #             filing_vector_item,
-        #             collection_name,
-        #             partition_names[0]
-        #         )
+                self.insert_to_vector_store(
+                    filing_vector_item,
+                    collection_name,
+                    partition_names[0]
+                )
 
-        #     logger.info(f"Inserted {len(all_chunks)} vectors into collection: " \
-        #                 f"{collection_name}, partition: {partition_names[0]}")
+            logger.info(f"Inserted {len(all_chunks)} vectors into collection: " \
+                        f"{collection_name}, partition: {partition_names[0]}")
             
-        # for collection_name in collections_created:
-        #     self.vector_store.create_index(
-        #         collection_name,
-        #         "embedding"
-        #     )
+        for collection_name in collections_created:
+            self.vector_store.create_index(
+                collection_name,
+                "embedding"
+            )
 
         # for collection_name in existing_collections:
             # FLUSH ?

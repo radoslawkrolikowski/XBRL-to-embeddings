@@ -57,7 +57,7 @@ def remove_preceding_title_with_no_content(current_chunk: list, last_title: str)
     if len(current_chunk) > 1:
         if ((last_title == current_chunk[-2]["Title"]) and not (current_chunk[-2].get("Content", '')).strip()) \
                 or not current_chunk[-2].get("Content", '').strip():
-            logging.debug("Removed preceding title : ", current_chunk[-2])
+            # logging.debug("Removed preceding title : ", current_chunk[-2])
             removed_elem_length = get_word_count_in_text(current_chunk[-2]["Title"] + current_chunk[-2].get("Content", ""))
             del current_chunk[-2]
 
