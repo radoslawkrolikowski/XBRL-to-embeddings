@@ -13,7 +13,9 @@ embedding_model = Embeddings.Model("/tmp/transformer_models")
 from adapters.Milvus.MilvusAdapter import Milvus
 from adapters.S3.S3Adapter import S3
 
-vector_store = Milvus("node-private-ip.k8s-dev.xyz", int(MILVUS_NODE_PORT))
+# vector_store = Milvus("node-private-ip.k8s-dev.xyz", int(MILVUS_NODE_PORT))
+vector_store = Milvus("34.235.141.166", 32650)
+
 bucket = S3()
 
 
@@ -38,8 +40,8 @@ def lambda_handler(event, context):
 # event = {'obj_keys': ['10-K/0000001750/2018/07/a2236183z10-k.htm.gz'], 'vector_store_text_compression': "gzip"}
 # lambda_handler(event, None)
 
-# event = {"question": "What are the customers of the company products?", 'vector_store_text_compression': "gzip",
-#          "question_cik": "CIK0000001750", "year": 2018, 'build_prompt': False}
+# event = {"question": "What are the risks in aviation industry", 'vector_store_text_compression': "gzip",
+#          "question_cik": "CIK0000001750", "years": [2018], 'build_prompt': True}
 # results = lambda_handler(event, None)
 # print(results)
 

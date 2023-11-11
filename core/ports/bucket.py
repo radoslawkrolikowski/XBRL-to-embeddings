@@ -28,3 +28,11 @@ class Bucket(ABC):
     ) -> list[str]:
         pass
 
+    @abstractmethod
+    def put_object(self, bucket_name: str, obj_key: str, data: dict) -> None:
+        pass
+
+    @abstractmethod
+    def delete_object(self, bucket_name: str, obj_key: str) -> None:
+        pass
+

@@ -1,6 +1,9 @@
 import sys
 sys.path.append("../..")
 
+import json
+import signal
+
 from core.unstructured_v2.partition.html import partition_html
 from core.ChunkProcessor.Chunk import Processor
 from core.Transformers.Embeddings import Model
@@ -8,7 +11,7 @@ from core.utils.cleaner import *
 from core.ports.vector_store import VectorStore
 from core.ports.bucket import Bucket
 from core.models.filing import FilingVectorItem
-from config.config import FILINGS_BUCKET_NAME
+from config.config import FILINGS_BUCKET_NAME, TEMP_LOGS_BUCKET
 from core.utils.logger import logger
 
 from core.DocumentProcessor.Filing import FilingProcessor
@@ -23,6 +26,11 @@ class BulkFilingProcessor(FilingProcessor):
         ) -> None:
         
         super().__init__(embedding_model, vector_store, bucket, vector_store_text_compression)
+
+        signal.signal(signal.SIGINT, self.exit_gracefully)
+        signal.signal(signal.SIGTERM, self.exit_gracefully)
+
+        self.obj_keys_start_log = {}
 
     def run(self, cik: str, date_range: tuple[str|None], chunk_size=200):
         form_types = ["10-K", "10-Q", "DEF 14A"]
@@ -40,9 +48,21 @@ class BulkFilingProcessor(FilingProcessor):
             date_range=date_range,
         )
 
-        for i, obj_key in enumerate(obj_keys):
+        obj_keys_start_log, not_found_error = self.bucket.get_object(TEMP_LOGS_BUCKET, cik, ungzip=False)
+        if not_found_error:
+            obj_keys_start_index = 0
+        else:
+            obj_keys_start_log = json.loads(obj_keys_start_log)
+            obj_keys_start_index = int(obj_keys_start_log.get('start_index', 0))
 
-            logger.info(f"Progress processsing files [{i} / {len(obj_keys)}]")
+    
+        for i in range(obj_keys_start_index, len(obj_keys)):
+
+            logger.info(f"Progress processsing files [{i+1} / {len(obj_keys)}]")
+
+            self.obj_keys_start_log['start_index'] = i
+            self.last_cik = cik
+            obj_key = obj_keys[i]
 
             filing, err = self.bucket.get_filing(FILINGS_BUCKET_NAME, obj_key)
             if err == FileNotFoundError:
@@ -69,6 +89,8 @@ class BulkFilingProcessor(FilingProcessor):
             for chunk in all_chunks:
 
                 chunk_text = chunk_processor.chunk_to_string(chunk)
+                chunk_text = "passage: \n" + chunk_text
+                
                 embedding = self.embedding_model.get_embeddings(chunk_text)
                 chunk_text = self.compress_text(chunk_text)
                 filing_vector_item = FilingVectorItem(
@@ -76,6 +98,7 @@ class BulkFilingProcessor(FilingProcessor):
                     chunk_text=chunk_text,
                     year=int(filing.year),
                     form_type=filing.form_type,
+                    obj_key=obj_key
                 )
                 self.insert_to_vector_store(
                     filing_vector_item,
@@ -93,3 +116,11 @@ class BulkFilingProcessor(FilingProcessor):
             )
 
         # TODO flush otherwise ?
+
+        self.bucket.delete_object(TEMP_LOGS_BUCKET, cik)
+
+    def exit_gracefully(self, *args):
+        logger.warning("SIGTERM received - exiting gracefully")
+        self.bucket.put_object(TEMP_LOGS_BUCKET, self.last_cik, self.obj_keys_start_log)
+        self.vector_store.disconnect()
+        sys.exit(1)

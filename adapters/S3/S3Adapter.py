@@ -3,6 +3,7 @@ sys.path.append("../..")
 
 import re
 import boto3
+import json
 import botocore.exceptions
 from typing import Tuple, Generator
 from datetime import datetime, timedelta
@@ -94,3 +95,16 @@ class S3(Bucket):
                 all_obj_keys.extend(obj_keys)
 
         return all_obj_keys
+    
+    def put_object(self, bucket_name: str, obj_key: str, data: dict) -> None:
+        self.client.put_object(
+            Bucket=bucket_name,
+            Body=json.dumps(data),
+            Key=obj_key,
+        )
+
+    def delete_object(self, bucket_name: str, obj_key: str) -> None:
+        self.client.delete_object(
+            Bucket=bucket_name,
+            Key=obj_key
+        )

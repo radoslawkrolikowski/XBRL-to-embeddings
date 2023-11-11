@@ -26,7 +26,9 @@ class Processor:
                 element_length = get_word_count_in_text(element_dict["Title"])
             else:
                 element_dict["Title"] = f"{last_title}\n"
-                element_dict["Content"] = f"{remove_spaces(element['text'])}\n" 
+                content = remove_spaces(element['text'])
+                if not content: continue
+                element_dict["Content"] = f"{content}\n" 
                 element_length = get_word_count_in_text(element_dict["Title"] + element_dict["Content"])
 
             if can_add_to_chunk(current_chunk_length, element_length, max_words_in_chunk):
@@ -49,10 +51,12 @@ class Processor:
     def chunk_to_string(self, chunk: list) -> str:
         return "\n".join(["Title: " + x["Title"].strip() + ", Content: " + x.get("Content", "").strip() for x in chunk])
 
+
 def remove_preceding_title_with_no_content(current_chunk: list, last_title: str) -> int:
     removed_elem_length = 0
     if len(current_chunk) > 1:
-        if (last_title == current_chunk[-2]["Title"]) and not current_chunk[-2].get("Content", None):
+        if ((last_title == current_chunk[-2]["Title"]) and not (current_chunk[-2].get("Content", '')).strip()) \
+                or not current_chunk[-2].get("Content", '').strip():
             logging.debug("Removed preceding title : ", current_chunk[-2])
             removed_elem_length = get_word_count_in_text(current_chunk[-2]["Title"] + current_chunk[-2].get("Content", ""))
             del current_chunk[-2]

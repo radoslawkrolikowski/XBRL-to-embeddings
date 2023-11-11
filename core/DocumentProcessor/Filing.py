@@ -29,6 +29,7 @@ class FilingProcessor:
 
     def run(self, obj_keys: list[str], chunk_size=200):
         collections_created: list = []
+        existing_collections: list = []
 
         for obj_key in obj_keys:
             logger.info(f"Start processsing file: {obj_key}")
@@ -49,6 +50,8 @@ class FilingProcessor:
 
             if collection_created:
                 collections_created.append(collection_name)
+            else:
+                existing_collections.append(collection_name)
 
             chunk_processor = Processor()
             all_chunks = chunk_processor.run(data_chunks, max_words_in_chunk=chunk_size)
@@ -58,33 +61,36 @@ class FilingProcessor:
             for chunk in all_chunks:
 
                 chunk_text = chunk_processor.chunk_to_string(chunk)
-                embedding = self.embedding_model.get_embeddings(chunk_text)
-                chunk_text = self.compress_text(chunk_text)
-                filing_vector_item = FilingVectorItem(
-                    embedding=embedding,
-                    chunk_text=chunk_text,
-                    year=int(filing.year),
-                    form_type=filing.form_type,
-                    page=int(chunk[0]['Page']),
-                    obj_key=obj_key
-                )
+                chunk_text = "passage: \n" + chunk_text
 
-                self.insert_to_vector_store(
-                    filing_vector_item,
-                    collection_name,
-                    partition_names[0]
-                )
+        #         embedding = self.embedding_model.get_embeddings(chunk_text)
+        #         chunk_text = self.compress_text(chunk_text)
+        #         filing_vector_item = FilingVectorItem(
+        #             embedding=embedding,
+        #             chunk_text=chunk_text,
+        #             year=int(filing.year),
+        #             form_type=filing.form_type,
+        #             obj_key=obj_key
+        #         )
 
-            logger.info(f"Inserted {len(all_chunks)} vectors into collection: " \
-                        f"{collection_name}, partition: {partition_names[0]}")
+        #         self.insert_to_vector_store(
+        #             filing_vector_item,
+        #             collection_name,
+        #             partition_names[0]
+        #         )
+
+        #     logger.info(f"Inserted {len(all_chunks)} vectors into collection: " \
+        #                 f"{collection_name}, partition: {partition_names[0]}")
             
-        for collection_name in collections_created:
-            self.vector_store.create_index(
-                collection_name,
-                "embedding"
-            )
+        # for collection_name in collections_created:
+        #     self.vector_store.create_index(
+        #         collection_name,
+        #         "embedding"
+        #     )
 
-        # TODO flush otherwise ?
+        # for collection_name in existing_collections:
+            # FLUSH ?
+            # pass
 
     def clean_data(self, data: str) -> str:
         data = remove_tables(data)

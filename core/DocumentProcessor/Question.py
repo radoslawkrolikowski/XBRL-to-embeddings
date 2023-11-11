@@ -29,6 +29,7 @@ class QuestionProcessor:
         # Check if the CIK and year exists (here or in front-end/api)
 
         question = self.clean_data(question)
+        question = "query: " + question
 
         self.vector_store.get_or_create_collection(
             collection_name, 
@@ -45,11 +46,11 @@ class QuestionProcessor:
         )
         
         results = self.search_vector_store(question_vector_item, top_k)
-        docs = [self.decompress_text(doc) for doc in results['docs']]
+        docs = [self.decompress_text(doc).replace("passage: ", "") for doc in results['docs']]
         titles = self.get_doc_titles(docs)
 
         return {
-            "question": question,
+            "question": question.replace('query: ', ''),
             "docs": docs,
             "obj_keys": results['obj_keys'],
             "titles": titles,

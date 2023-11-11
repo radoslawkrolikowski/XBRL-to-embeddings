@@ -141,7 +141,8 @@ class Milvus(VectorStore):
             param=search_params, 
             limit=top_k, 
             output_fields=question_vector_item.output_fields, 
-            consistency_level="Eventually"
+            consistency_level="Eventually",
+            partition_names=question_vector_item.partition_names,
         )
 
         docs, obj_keys = [],[]
@@ -159,3 +160,5 @@ class Milvus(VectorStore):
         # return [hit.entity.get("chunk_text") for hits in results for hit in hits]
 
          
+    def disconnect(self) -> None:
+        connections.disconnect("default")

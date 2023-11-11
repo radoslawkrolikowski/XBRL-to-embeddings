@@ -36,3 +36,7 @@ class VectorStore(ABC):
     @abstractmethod
     def search(self, question_vector_item: QuestionVectorItem, top_k: int) -> list[str]:
         pass
+
+    @abstractmethod
+    def disconnect(self) -> None:
+        pass
