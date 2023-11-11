@@ -1,0 +1,79 @@
+import os
+TRANSFORMERS_DIR = "/tmp/transformer_models"
+os.environ['TRANSFORMERS_CACHE'] = TRANSFORMERS_DIR
+
+from core.Transformers import Embeddings
+from core.models.command_deps import CommandDepsContainer
+from core.Command.CommandFactory import create_command
+from config.config import MILVUS_NODE_PORT, QUEUE_URL
+from core.utils.event_ecs import create_event
+
+import logging
+import json
+import boto3
+sqs = boto3.client('sqs')
+
+embedding_model = Embeddings.Model("./transformer_models/e5-small-v2")
+
+from adapters.Milvus.MilvusAdapter import Milvus
+from adapters.S3.S3Adapter import S3
+
+vector_store = Milvus("node-private-ip.k8s-dev.xyz", int(MILVUS_NODE_PORT))
+bucket = S3()
+
+command_deps = CommandDepsContainer()
+command_deps.embedding_model = embedding_model
+command_deps.vector_store = vector_store
+command_deps.bucket = bucket
+
+no_messages_counter = 0
+no_messages_threshold = 30
+
+def handler(lambda_event, context):
+
+    while True:
+
+        response = sqs.receive_message(
+            QueueUrl=QUEUE_URL, MaxNumberOfMessages=10, WaitTimeSeconds=20
+        )
+
+        messages = response.get('Messages', [])
+
+        if not messages:
+            if no_messages_counter > no_messages_threshold:
+                logging.info("No more messages. Stopping the app ...")
+                break
+
+            no_messages_counter += 1
+
+        logging.info("%d messages received on attempt: [ %d / %d ]", len(messages), no_messages_counter, no_messages_threshold)
+
+        for i, message in enumerate(messages):
+            logging.info("Start processing message: [ %d / %d ]", i, len(messages))
+
+            message_body = message["Body"]
+            message_json = json.loads(message_body)
+            receipt_handle = message['ReceiptHandle']
+
+            if message_json.get("CIK", None):
+                sqs.change_message_visibility(
+                    QueueUrl=QUEUE_URL,
+                    ReceiptHandle=receipt_handle,
+                    VisibilityTimeout=60*60*1
+                )
+
+            event = create_event(message_json)
+
+            command = create_command(
+                event,
+                command_deps,
+            )
+
+            command.execute()
+
+            sqs.delete_message(
+                QueueUrl=QUEUE_URL, ReceiptHandle=receipt_handle
+            )
+
+            logging.info("Processing of message [ %d / %d ] finished", i, len(messages))
+
