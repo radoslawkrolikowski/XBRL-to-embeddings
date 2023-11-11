@@ -11,6 +11,8 @@ Resources:
       ImageConfig:
         Command:
           - "main.lambda_handler"
+        EntryPoint:
+          - "entrypoint.sh"
       Timeout: 300
       Environment:
           Variables:

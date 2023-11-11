@@ -6,4 +6,5 @@ RUN pip install -r requirements.txt
 COPY . ${LAMBDA_TASK_ROOT}
 
 # For ECS override the CMD value
+ENTRYPOINT []
 CMD [ "main.lambda_handler" ]
