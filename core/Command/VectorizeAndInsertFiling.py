@@ -24,7 +24,7 @@ class VectorizeAndInsertFiling(Command):
 
     def execute(self) -> Union[None, Any]:
         obj_keys = self.event['obj_keys']
-        vector_store_text_compression = self.event.get("vector_store_text_compression", None)
+        vector_store_text_compression = self.event.get("vector_store_text_compression", "gzip")
 
         filing_processor = FilingProcessor(self.embedding_model, self.vector_store, self.bucket, vector_store_text_compression)
         filing_processor.run(obj_keys, chunk_size=200)

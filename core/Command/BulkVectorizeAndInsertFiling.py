@@ -29,7 +29,7 @@ class BulkVectorizeAndInsertFiling(Command):
             self.event.get('end_date', None)
         )        
 
-        vector_store_text_compression = self.event.get("vector_store_text_compression", None)
+        vector_store_text_compression = self.event.get("vector_store_text_compression", "gzip")
 
         filing_processor = BulkFilingProcessor(self.embedding_model, self.vector_store, self.bucket, vector_store_text_compression)
         filing_processor.run(cik, date_range, chunk_size=200)
