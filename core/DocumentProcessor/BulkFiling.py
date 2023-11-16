@@ -13,6 +13,7 @@ from core.ports.bucket import Bucket
 from core.models.filing import FilingVectorItem
 from config.config import FILINGS_BUCKET_NAME, TEMP_LOGS_BUCKET
 from core.utils.logger import logger
+from adapters.Supabase.SupabaseAdapter import Supabase
 
 from core.DocumentProcessor.Filing import FilingProcessor
 
@@ -22,10 +23,11 @@ class BulkFilingProcessor(FilingProcessor):
             embedding_model: Model,
             vector_store: VectorStore,
             bucket: Bucket,
+            supabase: Supabase|None,
             vector_store_text_compression: str|None,
         ) -> None:
         
-        super().__init__(embedding_model, vector_store, bucket, vector_store_text_compression)
+        super().__init__(embedding_model, vector_store, bucket, supabase, vector_store_text_compression)
 
         signal.signal(signal.SIGINT, self.exit_gracefully)
         signal.signal(signal.SIGTERM, self.exit_gracefully)
@@ -114,6 +116,21 @@ class BulkFilingProcessor(FilingProcessor):
                 collection_name,
                 "embedding"
             )
+
+
+        if self.supabase:
+            cik_trimmed = filing.cik.replace("CIK", '').lstrip('0')
+            company_details = self.cik_ticker_name_map.get(cik_trimmed, None)
+            if not company_details:
+                logger.warning("company details not inserted to Supabase, missing ticker and name for cik: %s", cik_trimmed)
+            else:
+                logger.info("adding CIK: %s to supabase company_names table", cik_trimmed)
+                self.supabase.insert("company_names", {
+                    "CIK": cik_trimmed,
+                    "ticker": company_details['ticker'],
+                    "name": company_details['name']
+                })
+
 
         # TODO flush otherwise ?
 

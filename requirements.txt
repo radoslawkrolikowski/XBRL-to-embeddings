@@ -8,6 +8,8 @@ chardet
 nltk
 bs4
 numpy
+supabase
+
 
 --extra-index-url https://download.pytorch.org/whl/cpu
 torch

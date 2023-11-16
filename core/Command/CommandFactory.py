@@ -27,6 +27,7 @@ def create_command(event: dict, command_deps: CommandDepsContainer) -> Command:
             command_deps.embedding_model,
             vector_store=command_deps.vector_store,
             bucket=command_deps.bucket,
+            supabase=command_deps.supabase,
             event=event,
         )
     elif event.get("question", None):
@@ -41,6 +42,7 @@ def create_command(event: dict, command_deps: CommandDepsContainer) -> Command:
             command_deps.embedding_model,
             vector_store=command_deps.vector_store,
             bucket=command_deps.bucket,
+            supabase=command_deps.supabase,
             event=event,
         )
     else:

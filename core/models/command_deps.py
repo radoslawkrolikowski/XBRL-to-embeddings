@@ -6,3 +6,4 @@ class CommandDepsContainer(containers.DeclarativeContainer):
     embedding_model = providers.Object()
     vector_store = providers.Object()
     bucket = providers.Object()
+    supabase = providers.Object()

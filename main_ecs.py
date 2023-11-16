@@ -7,6 +7,8 @@ from core.models.command_deps import CommandDepsContainer
 from core.Command.CommandFactory import create_command
 from config.config import MILVUS_NODE_PORT, QUEUE_URL
 from core.utils.event_ecs import create_event
+from adapters.SSM.client import SSM
+from adapters.Supabase.SupabaseAdapter import Supabase
 
 import logging
 import json
@@ -19,12 +21,19 @@ from adapters.Milvus.MilvusAdapter import Milvus
 from adapters.S3.S3Adapter import S3
 
 vector_store = Milvus("node-private-ip.k8s-dev.xyz", int(MILVUS_NODE_PORT))
+
 bucket = S3()
+
+ssm = SSM()
+__supabase_api_key = ssm.get_parameter("SUPABASE_API_KEY", with_decryption=True)
+
+supabase = Supabase(__supabase_api_key)
 
 command_deps = CommandDepsContainer()
 command_deps.embedding_model = embedding_model
 command_deps.vector_store = vector_store
 command_deps.bucket = bucket
+command_deps.supabase = supabase
 
 no_messages_counter = 0
 no_messages_threshold = 30
@@ -74,7 +83,6 @@ while True:
         )
 
         logging.info("Processing of message [ %d / %d ] finished", i+1, len(messages))
-
 
 
 

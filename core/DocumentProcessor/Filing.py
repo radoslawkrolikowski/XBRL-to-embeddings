@@ -1,6 +1,8 @@
 import sys
 sys.path.append("../..")
 
+import pathlib
+
 from core.unstructured_v2.partition.html import partition_html
 from core.ChunkProcessor.Chunk import Processor
 from core.Transformers.Embeddings import Model
@@ -10,6 +12,8 @@ from core.ports.bucket import Bucket
 from core.models.filing import FilingVectorItem
 from config.config import FILINGS_BUCKET_NAME
 from core.utils.logger import logger
+from adapters.Supabase.SupabaseAdapter import Supabase
+from core.DocumentProcessor.utils import get_cik_ticker_name_map
 
 import gzip
 
@@ -19,17 +23,28 @@ class FilingProcessor:
             embedding_model: Model,
             vector_store: VectorStore,
             bucket: Bucket,
+            supabase: Supabase|None,
             vector_store_text_compression: str|None,
         ) -> None:
         
         self.embedding_model = embedding_model
         self.vector_store = vector_store
         self.bucket = bucket
+        self.supabase = supabase
         self.vector_store_text_compression = vector_store_text_compression
+
+        self.cik_ticker_name_map = None
+
+        if self.supabase:
+            dir = pathlib.Path(__file__).resolve().as_posix()
+            files_dir_path =  "/".join(dir.split("/")[:-1]) + "/data/"
+            self.cik_ticker_name_map = get_cik_ticker_name_map(files_dir_path + "company_tickers.json")
 
     def run(self, obj_keys: list[str], chunk_size=200):
         collections_created: list = []
         existing_collections: list = []
+
+        unique_ciks: list = []
 
         for obj_key in obj_keys:
             logger.info(f"Start processsing file: {obj_key}")
@@ -82,11 +97,29 @@ class FilingProcessor:
             logger.info(f"Inserted {len(all_chunks)} vectors into collection: " \
                         f"{collection_name}, partition: {partition_names[0]}")
             
+            cik = filing.cik.replace("CIK", '').lstrip('0')
+            if cik not in unique_ciks:
+                unique_ciks.append(cik)
+            
         for collection_name in collections_created:
             self.vector_store.create_index(
                 collection_name,
                 "embedding"
             )
+
+        if self.supabase:
+            for cik in unique_ciks:
+                company_details = self.cik_ticker_name_map.get(cik, None)
+                if not company_details:
+                    logger.warning("company details not inserted to Supabase, missing ticker and name for cik: %s", cik)
+                    continue
+
+                logger.info("adding CIK: %s to supabase company_names table", cik)
+                self.supabase.insert("company_names", {
+                    "CIK": cik,
+                    "ticker": company_details['ticker'],
+                    "name": company_details['name']
+                })
 
         # for collection_name in existing_collections:
             # FLUSH ?
