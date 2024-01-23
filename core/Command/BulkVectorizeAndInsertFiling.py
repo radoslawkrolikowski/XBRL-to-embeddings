@@ -7,7 +7,7 @@ from core.ports.command import Command
 from core.ports.vector_store import VectorStore
 from core.ports.bucket import Bucket
 from core.DocumentProcessor.BulkFiling import BulkFilingProcessor
-from core.Transformers.Embeddings import Model
+from core.ports.embeddings import Model
 from adapters.Supabase.SupabaseAdapter import Supabase
 
 

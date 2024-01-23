@@ -5,12 +5,12 @@ import pathlib
 
 from core.unstructured_v2.partition.html import partition_html
 from core.ChunkProcessor.Chunk import Processor
-from core.Transformers.Embeddings import Model
+from core.ports.embeddings import Model
 from core.utils.cleaner import *
 from core.ports.vector_store import VectorStore
 from core.ports.bucket import Bucket
 from core.models.filing import FilingVectorItem
-from config.config import FILINGS_BUCKET_NAME
+from config.config import FILINGS_BUCKET_NAME, ADD_PASSAGE_INSTRUCTION_TO_FILING_CHUNK
 from core.utils.logger import logger
 from adapters.Supabase.SupabaseAdapter import Supabase
 from core.DocumentProcessor.utils import get_cik_ticker_name_map
@@ -76,7 +76,8 @@ class FilingProcessor:
             for chunk in all_chunks:
 
                 chunk_text = chunk_processor.chunk_to_string(chunk)
-                chunk_text = "passage: \n" + chunk_text
+                if ADD_PASSAGE_INSTRUCTION_TO_FILING_CHUNK:
+                    chunk_text = "passage: " + chunk_text
 
                 embedding = self.embedding_model.get_embeddings(chunk_text)
                 chunk_text = self.compress_text(chunk_text)

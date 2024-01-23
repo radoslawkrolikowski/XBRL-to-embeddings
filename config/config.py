@@ -12,3 +12,6 @@ TEMP_LOGS_BUCKET = os.getenv("TEMP_LOGS_BUCKET", "temp-logs-dev20231110180149614
 SUPABASE_URL = os.getenv('SUPABASE_URL', 'https://ngvempnmkehnnpygbzet.supabase.co')
 
 MILVUS_NODE_PORT = os.getenv('MILVUS_NODE_PORT', '')
+
+ADD_PASSAGE_INSTRUCTION_TO_FILING_CHUNK=True
+EMBEDDING_MODEL="e5-small-v2"

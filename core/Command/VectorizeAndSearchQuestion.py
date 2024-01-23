@@ -7,7 +7,7 @@ from core.ports.command import Command
 from core.ports.vector_store import VectorStore
 from core.ports.bucket import Bucket
 from core.DocumentProcessor.Question import QuestionProcessor
-from core.Transformers.Embeddings import Model 
+from core.ports.embeddings import Model
 from core.utils.logger import logger
 from core.PromptBuilder.builder import GenericQAPromptBuilder
 

@@ -4,7 +4,7 @@ sys.path.append("../..")
 import gzip
 import re
 
-from core.Transformers.Embeddings import Model 
+from core.ports.embeddings import Model
 from core.utils.cleaner import *
 from core.ports.vector_store import VectorStore
 from core.models.question import QuestionVectorItem

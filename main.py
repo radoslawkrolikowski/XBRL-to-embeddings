@@ -2,13 +2,21 @@ import os
 TRANSFORMERS_DIR = "/tmp/transformer_models"
 os.environ['TRANSFORMERS_CACHE'] = TRANSFORMERS_DIR
 
-from core.Transformers import Embeddings
+from config import EMBEDDING_MODEL
+if EMBEDDING_MODEL == "e5-small-v2":
+    from core.Transformers.Embeddings import E5SmallV2 as Model
+elif EMBEDDING_MODEL == "bge-small-en-v1.5":
+    from core.Transformers.Embeddings import BgeSMallEnV15 as Model
+else:
+    print("Model not supported")
+    exit(1)
+
 from core.models.command_deps import CommandDepsContainer
 from core.Command.CommandFactory import create_command
 from config.config import MILVUS_NODE_PORT
 
-Embeddings.copy_model_to_temp_dir()
-embedding_model = Embeddings.Model("/tmp/transformer_models")
+Model.copy_model_to_temp_dir()
+embedding_model = Model("/tmp/transformer_models")
 
 from adapters.Milvus.MilvusAdapter import Milvus
 from adapters.S3.S3Adapter import S3

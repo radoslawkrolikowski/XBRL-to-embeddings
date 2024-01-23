@@ -6,7 +6,7 @@ import signal
 
 from core.unstructured_v2.partition.html import partition_html
 from core.ChunkProcessor.Chunk import Processor
-from core.Transformers.Embeddings import Model
+from core.ports.embeddings import Model
 from core.utils.cleaner import *
 from core.ports.vector_store import VectorStore
 from core.ports.bucket import Bucket

@@ -2,10 +2,18 @@ import os
 TRANSFORMERS_DIR = "/tmp/transformer_models"
 os.environ['TRANSFORMERS_CACHE'] = TRANSFORMERS_DIR
 
-from core.Transformers import Embeddings
+from config.config import EMBEDDING_MODEL
+if EMBEDDING_MODEL == "e5-small-v2":
+    from core.Transformers.Embeddings import E5SmallV2 as Model
+elif EMBEDDING_MODEL == "bge-small-en-v1.5":
+    from core.Transformers.Embeddings import BgeSMallEnV15 as Model
+else:
+    print("Model not supported")
+    exit(1)
+
 from core.models.command_deps import CommandDepsContainer
 from core.Command.CommandFactory import create_command
-from config.config import MILVUS_NODE_PORT, QUEUE_URL
+from config.config import MILVUS_NODE_PORT, QUEUE_URL, EMBEDDING_MODEL
 from core.utils.event_ecs import create_event
 from adapters.SSM.client import SSM
 from adapters.Supabase.SupabaseAdapter import Supabase
@@ -15,7 +23,7 @@ import json
 import boto3
 sqs = boto3.client('sqs')
 
-embedding_model = Embeddings.Model("./transformer_models/e5-small-v2")
+embedding_model = Model(f"./transformer_models/{EMBEDDING_MODEL}")
 
 from adapters.Milvus.MilvusAdapter import Milvus
 from adapters.S3.S3Adapter import S3
