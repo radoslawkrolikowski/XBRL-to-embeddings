@@ -2,7 +2,7 @@ import os
 TRANSFORMERS_DIR = "/tmp/transformer_models"
 os.environ['TRANSFORMERS_CACHE'] = TRANSFORMERS_DIR
 
-from config import EMBEDDING_MODEL
+from config.config import EMBEDDING_MODEL
 if EMBEDDING_MODEL == "e5-small-v2":
     from core.Transformers.Embeddings import E5SmallV2 as Model
 elif EMBEDDING_MODEL == "bge-small-en-v1.5":
