@@ -46,7 +46,7 @@ class E5SmallV2(Model):
         return super().get_embeddings_for_query(query, max_length)()
 
     @classmethod
-    def copy_model_to_temp_dir():
+    def copy_model_to_temp_dir(cls):
         os.makedirs(os.getenv('TRANSFORMERS_CACHE'), exist_ok=True)
         os.system(f"cp ./transformer_models/{EMBEDDING_MODEL}/* {os.getenv('TRANSFORMERS_CACHE')}/")
 
