@@ -1,6 +1,7 @@
 from supabase import create_client, Client
 from config.config import SUPABASE_URL
 
+
 class Supabase:
     def __init__(self, api_key: str):
 
@@ -14,6 +15,5 @@ class Supabase:
             
         except Exception as msg:
             error_msg = msg.message
-            if not 'duplicate' in error_msg:
+            if 'duplicate' not in error_msg:
                 raise Exception(error_msg)
-            

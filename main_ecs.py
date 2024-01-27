@@ -27,9 +27,10 @@ embedding_model = Model(f"./transformer_models/{EMBEDDING_MODEL}")
 
 from adapters.Milvus.MilvusAdapter import Milvus
 from adapters.S3.S3Adapter import S3
+from adapters.DynamoDB.DynamoDBAdapter import DynamoDBAdapter
 
 vector_store = Milvus("node-private-ip.k8s-dev.xyz", int(MILVUS_NODE_PORT))
-
+nosql = DynamoDBAdapter()
 bucket = S3()
 
 ssm = SSM()
@@ -42,6 +43,7 @@ command_deps.embedding_model = embedding_model
 command_deps.vector_store = vector_store
 command_deps.bucket = bucket
 command_deps.supabase = supabase
+command_deps.nosql = nosql
 
 no_messages_counter = 0
 no_messages_threshold = 30
@@ -97,7 +99,7 @@ while True:
 
 
 # ----------- TEST ----------- #
-# event = {'obj_keys': ['10-K/0000001750/2018/07/a2236183z10-k.htm.gz'], 'vector_store_text_compression': "gzip"}
+# event = {"obj_keys": ["10-K/0000001750/2018/07/a2236183z10-k.htm.gz"], "vector_store_text_compression": "gzip"}
 # lambda_handler(event, None)
 
 # event = {"question": "What are the customers of the company products?", 'vector_store_text_compression': "gzip",

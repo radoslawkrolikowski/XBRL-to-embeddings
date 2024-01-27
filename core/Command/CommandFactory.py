@@ -28,6 +28,7 @@ def create_command(event: dict, command_deps: CommandDepsContainer) -> Command:
             vector_store=command_deps.vector_store,
             bucket=command_deps.bucket,
             supabase=command_deps.supabase,
+            nosql=command_deps.nosql,
             event=event,
         )
     elif event.get("question", None):
@@ -43,6 +44,7 @@ def create_command(event: dict, command_deps: CommandDepsContainer) -> Command:
             vector_store=command_deps.vector_store,
             bucket=command_deps.bucket,
             supabase=command_deps.supabase,
+            nosql=command_deps.nosql,
             event=event,
         )
     else:

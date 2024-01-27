@@ -9,6 +9,7 @@ from core.ports.embeddings import Model
 from core.utils.cleaner import *
 from core.ports.vector_store import VectorStore
 from core.ports.bucket import Bucket
+from core.ports.nosql import NoSQL
 from core.models.filing import FilingVectorItem
 from config.config import FILINGS_BUCKET_NAME, ADD_PASSAGE_INSTRUCTION_TO_FILING_CHUNK
 from core.utils.logger import logger
@@ -24,6 +25,7 @@ class FilingProcessor:
             vector_store: VectorStore,
             bucket: Bucket,
             supabase: Supabase|None,
+            nosql: NoSQL|None,
             vector_store_text_compression: str|None,
         ) -> None:
         
@@ -31,6 +33,7 @@ class FilingProcessor:
         self.vector_store = vector_store
         self.bucket = bucket
         self.supabase = supabase
+        self.nosql = nosql
         self.vector_store_text_compression = vector_store_text_compression
 
         self.cik_ticker_name_map = None
@@ -43,6 +46,7 @@ class FilingProcessor:
     def run(self, obj_keys: list[str], chunk_size=200):
         collections_created: list = []
         existing_collections: list = []
+        ciks_years: dict = {}
 
         unique_ciks: list = []
 
@@ -62,6 +66,14 @@ class FilingProcessor:
                 collection_name, 
                 partition_names,
             )
+
+            if collection_created:
+                self.vector_store.create_index(
+                    collection_name,
+                    "embedding"
+            )
+
+            ciks_years.setdefault(collection_name, []).append(filing.year)
 
             if collection_created:
                 collections_created.append(collection_name)
@@ -101,30 +113,36 @@ class FilingProcessor:
             cik = filing.cik.replace("CIK", '').lstrip('0')
             if cik not in unique_ciks:
                 unique_ciks.append(cik)
-            
-        for collection_name in collections_created:
-            self.vector_store.create_index(
-                collection_name,
-                "embedding"
-            )
-
-        if self.supabase:
-            for cik in unique_ciks:
-                company_details = self.cik_ticker_name_map.get(cik, None)
-                if not company_details:
-                    logger.warning("company details not inserted to Supabase, missing ticker and name for cik: %s", cik)
-                    continue
-
-                logger.info("adding CIK: %s to supabase company_names table", cik)
-                self.supabase.insert("company_names", {
-                    "CIK": cik,
-                    "ticker": company_details['ticker'],
-                    "name": company_details['name']
-                })
 
         # for collection_name in existing_collections:
             # FLUSH ?
             # pass
+
+        if self.supabase:
+            self.insert_company_name_to_supabase(unique_ciks)
+
+        if self.nosql:
+            self.insert_collection_year(ciks_years)
+
+    def insert_collection_year(self, ciks_years):
+        for cik, years in ciks_years.items():
+            for year in years:
+                logger.info("Adding %s:%s cik:year to FilingYears table", cik, year)
+                self.nosql.put_filing_year_for_collection(cik, year)
+
+    def insert_company_name_to_supabase(self, unique_ciks):
+        for cik in unique_ciks:
+            company_details = self.cik_ticker_name_map.get(cik, None)
+            if not company_details:
+                logger.warning("company details not inserted to Supabase, missing ticker and name for cik: %s", cik)
+                continue
+
+            logger.info("adding CIK: %s to supabase company_names table", cik)
+            self.supabase.insert("company_names", {
+                    "CIK": cik,
+                    "ticker": company_details['ticker'],
+                    "name": company_details['name']
+                })
 
     def clean_data(self, data: str) -> str:
         data = remove_tables(data)

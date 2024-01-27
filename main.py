@@ -33,6 +33,7 @@ def lambda_handler(event, context):
     command_deps.vector_store = vector_store
     command_deps.bucket = bucket
     command_deps.supabase = None
+    command_deps.nosql = None
 
     command = create_command(
         event,

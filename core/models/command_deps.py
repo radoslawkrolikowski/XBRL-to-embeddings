@@ -7,3 +7,4 @@ class CommandDepsContainer(containers.DeclarativeContainer):
     vector_store = providers.Object()
     bucket = providers.Object()
     supabase = providers.Object()
+    nosql = providers.Object()
