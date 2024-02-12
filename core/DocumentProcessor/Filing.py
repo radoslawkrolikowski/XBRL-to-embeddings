@@ -17,6 +17,7 @@ from adapters.Supabase.SupabaseAdapter import Supabase
 from core.DocumentProcessor.utils import get_cik_ticker_name_map
 
 import gzip
+import zlib
 
 
 class FilingProcessor:
@@ -93,6 +94,7 @@ class FilingProcessor:
 
                 embedding = self.embedding_model.get_embeddings(chunk_text)
                 chunk_text = self.compress_text(chunk_text)
+
                 filing_vector_item = FilingVectorItem(
                     embedding=embedding,
                     chunk_text=chunk_text,

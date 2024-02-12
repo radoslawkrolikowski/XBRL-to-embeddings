@@ -3,7 +3,8 @@ import os
 
 def create_event(message: dict) -> dict:
 
-    vector_store_text_compression = os.environ.get('VECTOR_STORE_TEXT_COMPRESSION', None)
+    # vector_store_text_compression = message.get("vector_store_text_compression", None)
+    vector_store_text_compression = None
 
     if message.get('obj_keys', None):
         return {
