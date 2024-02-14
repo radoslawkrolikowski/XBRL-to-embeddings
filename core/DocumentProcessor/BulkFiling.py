@@ -124,8 +124,8 @@ class BulkFilingProcessor(FilingProcessor):
             if not company_details:
                 logger.warning("company details not inserted to Supabase, missing ticker and name for cik: %s", cik_trimmed)
             else:
-                logger.info("adding CIK: %s to supabase company_names table", cik_trimmed)
-                self.supabase.insert("company_names", {
+                logger.info("adding CIK: %s to supabase company_names_embeddings table", cik_trimmed)
+                self.supabase.insert("company_names_embeddings", {
                     "CIK": cik_trimmed,
                     "ticker": company_details['ticker'],
                     "name": company_details['name']
