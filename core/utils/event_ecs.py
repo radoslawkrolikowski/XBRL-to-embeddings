@@ -1,10 +1,13 @@
 import os
+from config.config import DISABLE_VECTOR_STORE_COMPRESSION
 
 
 def create_event(message: dict) -> dict:
 
-    # vector_store_text_compression = message.get("vector_store_text_compression", None)
-    vector_store_text_compression = None
+    vector_store_text_compression = message.get("vector_store_text_compression", None)
+    
+    if DISABLE_VECTOR_STORE_COMPRESSION:
+        vector_store_text_compression = None
 
     if message.get('obj_keys', None):
         return {

@@ -139,8 +139,8 @@ class FilingProcessor:
                 logger.warning("company details not inserted to Supabase, missing ticker and name for cik: %s", cik)
                 continue
 
-            logger.info("adding CIK: %s to supabase company_names table", cik)
-            self.supabase.insert("company_names", {
+            logger.info("adding CIK: %s to supabase company_names_embeddings table", cik)
+            self.supabase.insert("company_names_embeddings", {
                     "CIK": cik,
                     "ticker": company_details['ticker'],
                     "name": company_details['name']
