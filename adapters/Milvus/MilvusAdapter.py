@@ -145,6 +145,13 @@ class Milvus(VectorStore):
             partition_names=question_vector_item.partition_names,
         )
 
+        try:
+            collection.release()
+        except Exception as err:
+            logger.warning(f"Could not release the collection: {question_vector_item.collection_name}, error: {err}")
+
+        logger.info(f"Collection: {question_vector_item.collection_name}, has been released")
+
         docs, obj_keys = [],[]
 
         for hits in results:
