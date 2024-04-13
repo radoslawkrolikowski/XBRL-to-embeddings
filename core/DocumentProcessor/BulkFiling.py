@@ -53,6 +53,10 @@ class BulkFilingProcessor(FilingProcessor):
             date_range=date_range,
         )
 
+        if not obj_keys:
+            logger.info(f"No obj keys found in S3 for CIK: {cik}")
+            return
+
         obj_keys_start_log, not_found_error = self.bucket.get_object(TEMP_LOGS_BUCKET, cik, ungzip=False)
         if not_found_error:
             obj_keys_start_index = 0
@@ -60,7 +64,7 @@ class BulkFilingProcessor(FilingProcessor):
             obj_keys_start_log = json.loads(obj_keys_start_log)
             obj_keys_start_index = int(obj_keys_start_log.get('start_index', 0))
 
-    
+
         for i in range(obj_keys_start_index, len(obj_keys)):
 
             logger.info(f"Progress processsing files [{i+1} / {len(obj_keys)}]")
@@ -126,6 +130,7 @@ class BulkFilingProcessor(FilingProcessor):
         #         collection_name,
         #         "embedding"
         #     )
+        
 
         if self.supabase:
             cik_trimmed = filing.cik.replace("CIK", '').lstrip('0')

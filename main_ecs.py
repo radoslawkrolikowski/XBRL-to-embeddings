@@ -29,7 +29,8 @@ from adapters.Milvus.MilvusAdapter import Milvus
 from adapters.S3.S3Adapter import S3
 from adapters.DynamoDB.DynamoDBAdapter import DynamoDBAdapter
 
-vector_store = Milvus("node-private-ip.k8s-dev.xyz", int(MILVUS_NODE_PORT))
+# vector_store = Milvus("node-private-ip.k8s-dev.xyz", int(MILVUS_NODE_PORT))
+vector_store = Milvus("34.203.209.90", 32650)
 nosql = DynamoDBAdapter()
 bucket = S3()
 

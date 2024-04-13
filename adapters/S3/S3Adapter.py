@@ -55,6 +55,10 @@ class S3(Bucket):
         )
 
         obj_keys = []
+    
+        if not response.get("Contents", None):
+            return []
+
         for item in response['Contents']:
             for file in exlude_files:
                 if file not in item['Key'] and item['Key'] not in obj_keys:
