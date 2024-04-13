@@ -11,6 +11,7 @@ from core.utils.cleaner import *
 from core.ports.vector_store import VectorStore
 from core.ports.bucket import Bucket
 from core.models.filing import FilingVectorItem
+from core.ports.nosql import NoSQL
 from config.config import FILINGS_BUCKET_NAME, TEMP_LOGS_BUCKET
 from core.utils.logger import logger
 from adapters.Supabase.SupabaseAdapter import Supabase
@@ -24,6 +25,7 @@ class BulkFilingProcessor(FilingProcessor):
             vector_store: VectorStore,
             bucket: Bucket,
             supabase: Supabase|None,
+            nosql: NoSQL|None,
             vector_store_text_compression: str|None,
         ) -> None:
         
@@ -41,6 +43,7 @@ class BulkFilingProcessor(FilingProcessor):
         logger.info(f"Start processsing CIK: {cik}")
 
         collections_created: list = []
+        ciks_years: dict = {}
 
         obj_keys = self.bucket.list_objects_for_cik(
             FILINGS_BUCKET_NAME,
@@ -81,7 +84,14 @@ class BulkFilingProcessor(FilingProcessor):
             )
 
             if collection_created:
-                collections_created.append(collection_name)
+                # collections_created.append(collection_name)
+
+                self.vector_store.create_index(
+                    collection_name,
+                    "embedding"
+                )
+
+            ciks_years.setdefault(collection_name, []).append(filing.year)
 
             chunk_processor = Processor()
             all_chunks = chunk_processor.run(data_chunks, max_words_in_chunk=chunk_size)
@@ -111,12 +121,11 @@ class BulkFilingProcessor(FilingProcessor):
             logger.info(f"Inserted {len(all_chunks)} vectors into collection: " \
                         f"{collection_name}, partition: {partition_names[0]}")
             
-        for collection_name in collections_created:
-            self.vector_store.create_index(
-                collection_name,
-                "embedding"
-            )
-
+        # for collection_name in collections_created:
+        #     self.vector_store.create_index(
+        #         collection_name,
+        #         "embedding"
+        #     )
 
         if self.supabase:
             cik_trimmed = filing.cik.replace("CIK", '').lstrip('0')
@@ -131,8 +140,8 @@ class BulkFilingProcessor(FilingProcessor):
                     "name": company_details['name']
                 })
 
-
-        # TODO flush otherwise ?
+        if self.nosql:
+            self.insert_collection_year(ciks_years)
 
         self.bucket.delete_object(TEMP_LOGS_BUCKET, cik)
 
