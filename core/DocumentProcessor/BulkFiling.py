@@ -29,7 +29,7 @@ class BulkFilingProcessor(FilingProcessor):
             vector_store_text_compression: str|None,
         ) -> None:
         
-        super().__init__(embedding_model, vector_store, bucket, supabase, vector_store_text_compression)
+        super().__init__(embedding_model, vector_store, bucket, supabase, nosql, vector_store_text_compression)
 
         signal.signal(signal.SIGINT, self.exit_gracefully)
         signal.signal(signal.SIGTERM, self.exit_gracefully)
