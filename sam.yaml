@@ -16,7 +16,7 @@ Resources:
       Timeout: 300
       Environment:
           Variables:
-            MILVUS_NODE_PORT: 32650
+            MILVUS_NODE_PORT: 31762
       Policies:
       - AWSLambdaExecute
       - Version: '2012-10-17' 

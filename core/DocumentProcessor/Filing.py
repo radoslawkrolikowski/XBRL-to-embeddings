@@ -14,7 +14,7 @@ from core.models.filing import FilingVectorItem
 from config.config import FILINGS_BUCKET_NAME, ADD_PASSAGE_INSTRUCTION_TO_FILING_CHUNK
 from core.utils.logger import logger
 from adapters.Supabase.SupabaseAdapter import Supabase
-from core.DocumentProcessor.utils import get_cik_ticker_name_map
+from core.DocumentProcessor.utils import get_cik_ticker_name_map, get_allowed_ciks
 
 import gzip
 import zlib
@@ -44,6 +44,8 @@ class FilingProcessor:
             files_dir_path =  "/".join(dir.split("/")[:-1]) + "/data/"
             self.cik_ticker_name_map = get_cik_ticker_name_map(files_dir_path + "company_tickers.json")
 
+        self.allowed_ciks = get_allowed_ciks(files_dir_path + "snp500-v2.csv")
+
     def run(self, obj_keys: list[str], chunk_size=200):
         collections_created: list = []
         existing_collections: list = []
@@ -57,6 +59,11 @@ class FilingProcessor:
             filing, err = self.bucket.get_filing(FILINGS_BUCKET_NAME, obj_key)
             if err == FileNotFoundError:
                 raise FileNotFoundError(f"{obj_key} file not found in {FILINGS_BUCKET_NAME}")
+            
+            # Limit embeddings to only CIKs in snp500-v2.csv file !!!
+            if filing.cik not in self.allowed_ciks:
+                logger.info(f"Skipping CIK: {filing.cik}, not in snp500-v2.csv file")
+                continue
 
             data = self.clean_data(filing.data)
             data_chunks = partition_html(text=data)

@@ -17,3 +17,23 @@ def get_cik_ticker_name_map(file_path: str) -> dict:
         }
 
     return ciks_map
+
+
+def get_allowed_ciks(file_name) -> dict:
+    i = 0
+    ciks = {}
+    with open(file_name, "r") as f:
+        for line in f.readlines():
+            i += 1
+
+            if i == 1:
+                continue
+            
+            cik = line.split(",")[1]
+            cik = cik.strip("\n")
+            cik = cik.rjust(10, "0")
+
+            if cik and cik not in ciks:
+                ciks[cik] = None
+
+    return ciks
