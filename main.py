@@ -40,6 +40,10 @@ def lambda_handler(event, context):
         command_deps,
     )
 
+    if not command:
+        print("No command provided, request finished.")
+        return
+
     result = command.execute()
 
     if result:

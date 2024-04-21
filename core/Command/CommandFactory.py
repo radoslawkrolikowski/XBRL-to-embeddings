@@ -48,4 +48,4 @@ def create_command(event: dict, command_deps: CommandDepsContainer) -> Command:
             event=event,
         )
     else:
-        raise ValueError(f"Could not find a command for provided event: {event}")
+        return None
