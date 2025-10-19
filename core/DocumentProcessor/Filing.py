@@ -123,10 +123,6 @@ class FilingProcessor:
             if cik not in unique_ciks:
                 unique_ciks.append(cik)
 
-        # for collection_name in existing_collections:
-            # FLUSH ?
-            # pass
-
         if self.supabase:
             self.insert_company_name_to_supabase(unique_ciks)
 

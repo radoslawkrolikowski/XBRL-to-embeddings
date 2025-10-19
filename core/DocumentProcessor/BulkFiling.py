@@ -124,12 +124,6 @@ class BulkFilingProcessor(FilingProcessor):
 
             logger.info(f"Inserted {len(all_chunks)} vectors into collection: " \
                         f"{collection_name}, partition: {partition_names[0]}")
-            
-        # for collection_name in collections_created:
-        #     self.vector_store.create_index(
-        #         collection_name,
-        #         "embedding"
-        #     )
         
 
         if self.supabase:

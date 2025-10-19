@@ -93,19 +93,3 @@ while True:
         )
 
         logging.info("Processing of message [ %d / %d ] finished", i+1, len(messages))
-
-
-
-
-
-# ----------- TEST ----------- #
-# event = {"obj_keys": ["10-K/0000001750/2018/07/a2236183z10-k.htm.gz"], "vector_store_text_compression": "gzip"}
-# lambda_handler(event, None)
-
-# event = {"question": "What are the customers of the company products?", 'vector_store_text_compression': "gzip",
-#          "cik": "CIK0000001750", "year": 2018}
-# results = lambda_handler(event, None)
-# print(results)
-
-# event = {'CIK': '0000001800', 'vector_store_text_compression': "gzip", "start_date": "2018-01", "end_date": "2019-04"}
-# lambda_handler(event, None)

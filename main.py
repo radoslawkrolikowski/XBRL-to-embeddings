@@ -48,15 +48,3 @@ def lambda_handler(event, context):
 
     if result:
         return result
-
-# ----------- TEST ----------- #
-# event = {'obj_keys': ['10-K/0000001750/2018/07/a2236183z10-k.htm.gz'], 'vector_store_text_compression': "gzip"}
-# lambda_handler(event, None)
-
-# event = {"question": "What are the risks in aviation industry", 'vector_store_text_compression': "gzip",
-#          "question_cik": "CIK0000001750", "years": [2018], 'build_prompt': True}
-# results = lambda_handler(event, None)
-# print(results)
-
-# event = {'CIK': '0000001800', 'vector_store_text_compression': "gzip", "start_date": "2018-01", "end_date": "2019-04"}
-# lambda_handler(event, None)

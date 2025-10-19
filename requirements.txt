@@ -1,16 +1,16 @@
-pymilvus
-transformers
-python-dotenv 
-boto3
-dependency-injector
-lxml
-chardet
-nltk
-bs4
-numpy
-supabase
+pymilvus==2.3.6
+transformers==4.37.2
+python-dotenv==1.0.1
+boto3==1.20.13
+dependency-injector==4.41.0
+lxml==5.1.0
+chardet=5.1.0
+nltk==3.8.1
+bs4==0.0.2
+numpy==1.26.4
+supabase==2.3.4
 
 
 --extra-index-url https://download.pytorch.org/whl/cpu
-torch
-torchvision
+torch==2.2.0
+torchvision==0.17.0
